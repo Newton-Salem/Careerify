@@ -1,16 +1,17 @@
 import { useId } from "react";
 
 export default function SelectField({
-    label,
-    name,
-    value,
-    onChange,
-    options = [],
-    placeholder = "Select an option",
-    required = false,
-    error,
-    id,
-    ...props
+  label,
+  name,
+  value,
+  onChange,
+  options = [],
+  placeholder = "Select an option",
+  required = false,
+  error,
+  id,
+  className = "",
+  ...props
 }) {
     const generatedId = useId();
     const fieldId = id || generatedId;
@@ -42,7 +43,7 @@ export default function SelectField({
                     error
                         ? "border-red-600 focus:ring-red-600/30"
                         : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/30"
-                }`}
+                } ${className}`}
                 {...props}
             >
                 <option value="">{placeholder}</option>
