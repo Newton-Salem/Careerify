@@ -1,0 +1,96 @@
+import Button from "./Button";
+import SelectField from "./SelectField";
+
+export default function ApplicationCard({
+  application,
+  onStatusChange,
+  onDelete,
+  onEdit,
+}) {
+  const statuses = [
+    { value: "Saved", label: "Saved" },
+    { value: "Applied", label: "Applied" },
+    { value: "Interviewing", label: "Interviewing" },
+    { value: "Offered", label: "Offered" },
+    { value: "Rejected", label: "Rejected" },
+    { value: "Closed", label: "Closed" },
+  ];
+
+  const statusColors = {
+    Saved: "bg-slate-100 text-slate-700",
+    Applied: "bg-blue-50 text-blue-700",
+    Interviewing: "bg-amber-50 text-amber-800",
+    Offered: "bg-emerald-50 text-emerald-800",
+    Rejected: "bg-red-50 text-red-700",
+    Closed: "bg-gray-100 text-gray-700",
+  };
+
+  const statusClass =
+    statusColors[application.status] ||
+    "bg-slate-100 text-slate-700";
+
+  return (
+    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
+
+      {/* Company */}
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        {application.company}
+      </p>
+
+      {/* Job Title */}
+      <h3 className="mt-1 font-semibold text-slate-900">
+        {application.jobTitle}
+      </h3>
+
+      {/* Location */}
+      <p className="mt-2 text-sm text-slate-600">
+        {application.location || "Location not specified"}
+        {application.workType && ` · ${application.workType}`}
+      </p>
+
+      {/* Date */}
+      <div className="mt-4 border-t border-slate-100 pt-3">
+        <p className="text-xs text-slate-500">
+          Applied: {application.date || "Not specified"}
+        </p>
+      </div>
+
+      {/* Status */}
+      <div className="mt-3">
+        <SelectField
+          label="Application Status"
+          name={`status-${application.id}`}
+          value={application.status}
+          onChange={(e) =>
+            onStatusChange(application.id, e.target.value)
+          }
+          options={statuses}
+          placeholder="Select status"
+          className={statusClass}
+        />
+      </div>
+
+      {/* Actions */}
+      <div className="mt-4 flex gap-2">
+
+        <Button
+          variant="secondary"
+          className="flex-1 border-indigo-200 text-indigo-600 hover:bg-indigo-50"
+          onClick={() => onEdit(application.id)}
+        >
+          Edit
+        </Button>
+
+        <Button
+          variant="danger"
+          className="flex-1"
+          onClick={() => onDelete(application.id)}
+        >
+          Delete
+        </Button>
+
+      </div>
+
+    </article>
+  );
+}
