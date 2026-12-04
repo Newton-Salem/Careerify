@@ -1,0 +1,93 @@
+[
+  {
+    "id": "frontend-intern",
+    "title": "Frontend Developer Intern",
+    "company": "TechNova",
+    "initial": "T",
+    "location": "Cairo, Egypt",
+    "workplace": "Remote",
+    "experience": "Entry level",
+    "type": "Internship",
+    "salaryMin": 8000,
+    "salaryMax": 12000,
+    "salaryLabel": "EGP 8,000–12,000 / month",
+    "postedAt": "2026-11-28",
+    "summary": "Help create responsive web interfaces and work with a team on accessible frontend experiences.",
+    "description": "TechNova is looking for a motivated Frontend Developer Intern to support the development of responsive and accessible web interfaces. The intern will work with designers and developers, build reusable interface elements, and learn how to test web pages across desktop and mobile screens.",
+    "skills": ["HTML5", "CSS", "Tailwind CSS", "Responsive Design", "Git"],
+    "responsibilities": [
+      "Develop responsive pages using HTML5 and CSS.",
+      "Collaborate with the team to implement user interface designs.",
+      "Check layouts for usability, accessibility, and consistency.",
+      "Use version control and follow the team's development workflow."
+    ],
+    "qualifications": [
+      "Basic understanding of HTML and CSS.",
+      "Interest in frontend and user interface development.",
+      "Willingness to learn and collaborate with others.",
+      "Attention to detail and accessible design."
+    ],
+    "industry": "Technology",
+    "companyDescription": "TechNova builds digital products and gives early-career developers hands-on experience with accessible web interfaces."
+  },
+  {
+    "id": "backend-developer",
+    "title": "Junior Backend Developer",
+    "company": "CodeBridge",
+    "initial": "C",
+    "location": "Cairo, Egypt",
+    "workplace": "Hybrid",
+    "experience": "Entry level",
+    "type": "Full-time",
+    "salaryMin": 12000,
+    "salaryMax": 18000,
+    "salaryLabel": "EGP 12,000–18,000 / month",
+    "postedAt": "2026-11-24",
+    "summary": "Contribute to backend services, database-driven applications, and API development.",
+    "description": "CodeBridge is seeking a Junior Backend Developer to help build and maintain reliable services. You will work with the engineering team on APIs, databases, and application performance while developing your backend skills.",
+    "skills": ["Python", "SQL", "REST APIs", "Git"],
+    "responsibilities": [
+      "Build and maintain backend endpoints and services.",
+      "Work with relational databases and data models.",
+      "Collaborate with frontend developers on API integrations.",
+      "Write clear, maintainable code and document your work."
+    ],
+    "qualifications": [
+      "Basic programming experience with Python or a similar language.",
+      "Familiarity with SQL and web APIs.",
+      "Comfort working in a collaborative development team."
+    ],
+    "industry": "Software",
+    "companyDescription": "CodeBridge develops software products and services for teams building modern web applications."
+  },
+  {
+    "id": "software-intern",
+    "title": "Software Developer Intern",
+    "company": "DevSphere",
+    "initial": "D",
+    "location": "Cairo, Egypt",
+    "workplace": "On-site",
+    "experience": "Entry level",
+    "type": "Internship",
+    "salaryMin": null,
+    "salaryMax": null,
+    "salaryLabel": "Salary not specified",
+    "postedAt": "2026-11-20",
+    "summary": "Collaborate on software projects, write maintainable code, and learn professional development practices.",
+    "description": "DevSphere is looking for a Software Developer Intern to contribute to team projects and learn practical software development. You will pair with experienced developers and take part in planning, implementation, and code reviews.",
+    "skills": ["C#", "OOP", "Git", "Problem Solving"],
+    "responsibilities": [
+      "Contribute to small features and internal tools.",
+      "Write readable code and take part in code reviews.",
+      "Learn the team's development and release workflow.",
+      "Share progress and questions with your mentor."
+    ],
+    "qualifications": [
+      "Interest in software development and object-oriented programming.",
+      "Basic knowledge of at least one programming language.",
+      "Curiosity, attention to detail, and willingness to learn."
+    ],
+    "industry": "Software",
+    "companyDescription": "DevSphere is a software studio where interns learn through guided work on real team projects."
+  }
+]
