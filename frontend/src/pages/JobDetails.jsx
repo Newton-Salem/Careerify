@@ -3,11 +3,14 @@ import { Link, useParams } from "react-router-dom";
 import jobsData from "../data/jobs.json";
 
 export default function JobDetails() {
-  const { jobId } = useParams();
-  const job = jobsData.find((item) => item.id === jobId);
+  const { id } = useParams();
+  const job = jobsData.find((item) => item.id === id);
+
   const [isTracked, setIsTracked] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("careerify-tracked-jobs") || "[]").includes(jobId);
+      return JSON.parse(
+        localStorage.getItem("careerify-tracked-jobs") || "[]"
+      ).includes(id);
     } catch {
       return false;
     }
@@ -15,149 +18,274 @@ export default function JobDetails() {
 
   useEffect(() => {
     try {
-      const tracked = JSON.parse(localStorage.getItem("careerify-tracked-jobs") || "[]");
-      setIsTracked(tracked.includes(jobId));
+      const tracked = JSON.parse(
+        localStorage.getItem("careerify-tracked-jobs") || "[]"
+      );
+      setIsTracked(tracked.includes(id));
     } catch {
       setIsTracked(false);
     }
-  }, [jobId]);
+  }, [id]);
 
   function toggleTracked() {
     let tracked = [];
+
     try {
-      tracked = JSON.parse(localStorage.getItem("careerify-tracked-jobs") || "[]");
+      tracked = JSON.parse(
+        localStorage.getItem("careerify-tracked-jobs") || "[]"
+      );
     } catch {
       tracked = [];
     }
-    const next = tracked.includes(jobId)
-      ? tracked.filter((id) => id !== jobId)
-      : [...tracked, jobId];
+
+    const next = tracked.includes(id)
+      ? tracked.filter((jobId) => jobId !== id)
+      : [...tracked, id];
+
     localStorage.setItem("careerify-tracked-jobs", JSON.stringify(next));
-    setIsTracked(next.includes(jobId));
+    setIsTracked(next.includes(id));
   }
 
   if (!job) {
     return (
-      <div className="page-width details-page">
-        <div className="not-found-card">
-          <p className="eyebrow">Opportunity unavailable</p>
-          <h1>We couldn't find that job.</h1>
-          <p className="muted-copy">It may have been removed or the link may be incorrect.</p>
-          <Link className="button button-primary" to="/">Back to Job Board</Link>
+      <main className="min-h-screen bg-slate-50 px-4 py-16">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+            Opportunity unavailable
+          </p>
+          <h1 className="mt-3 text-3xl font-bold text-slate-900">
+            We couldn't find that job.
+          </h1>
+          <p className="mt-3 text-slate-600">
+            It may have been removed or the link may be incorrect.
+          </p>
+          <Link
+            className="mt-6 inline-flex rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700"
+            to="/job-board"
+          >
+            Back to Job Board
+          </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="page-width details-page">
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link to="/">Job Board</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{job.title}</span>
-      </nav>
+    <main className="min-h-screen bg-slate-50">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <nav
+          className="mb-6 flex flex-wrap items-center gap-2 text-sm text-slate-500"
+          aria-label="Breadcrumb"
+        >
+          <Link className="hover:text-indigo-600" to="/">
+            Home
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link className="hover:text-indigo-600" to="/job-board">
+            Job Board
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-slate-800" aria-current="page">
+            {job.title}
+          </span>
+        </nav>
 
-      <section className="detail-summary-card">
-        <div className="summary-accent" />
-        <div className="detail-summary-content">
-          <div className="detail-company-mark" aria-hidden="true">{job.initial}</div>
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center">
+            <div
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-2xl font-bold text-indigo-700"
+              aria-hidden="true"
+            >
+              {job.initial}
+            </div>
 
-          <div className="detail-heading">
-            <div className="badge-row">
-              <span className="detail-badge">{job.type}</span>
-              <span className="detail-badge badge-green">{job.workplace}</span>
-              <span className="detail-badge badge-neutral">{job.experience}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap gap-2">
+                {[job.type, job.workplace, job.experience].map((label) => (
+                  <span
+                    className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700"
+                    key={label}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+                {job.title}
+              </h1>
+              <p className="mt-1 text-lg text-slate-600">{job.company}</p>
+
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+                <span>{job.location}</span>
+                <span>{job.workplace} work</span>
+                <span>{job.type}</span>
+              </div>
+
+              <p className="mt-4 font-semibold text-indigo-700">
+                {job.salaryLabel}
+              </p>
             </div>
-            <h1>{job.title}</h1>
-            <p className="detail-company">{job.company}</p>
-            <div className="detail-meta">
-              <span>{job.location}</span>
-              <span>{job.workplace} work</span>
-              <span>{job.type}</span>
-            </div>
-            <p className="detail-salary">{job.salaryLabel}</p>
+
+            <Link
+              className="inline-flex shrink-0 justify-center rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
+              to="/job-board"
+            >
+              Back to Job Board
+            </Link>
+          </div>
+        </section>
+
+        <div className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="space-y-6">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+                The role
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-slate-900">
+                Job Description
+              </h2>
+              <p className="mt-4 leading-7 text-slate-600">
+                {job.description}
+              </p>
+
+              <h3 className="mt-7 text-lg font-bold text-slate-900">
+                Key Responsibilities
+              </h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 leading-6 text-slate-600">
+                {job.responsibilities.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+                What you'll need
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-slate-900">
+                Required Skills
+              </h2>
+              <p className="mt-3 text-slate-600">
+                Skills and qualifications for this role.
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {job.skills.map((skill) => (
+                  <span
+                    className="rounded-full bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700"
+                    key={skill}
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+
+              <h3 className="mt-7 text-lg font-bold text-slate-900">
+                Qualifications
+              </h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 leading-6 text-slate-600">
+                {job.qualifications.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
+                Meet the employer
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-slate-900">
+                About {job.company}
+              </h2>
+              <p className="mt-4 leading-7 text-slate-600">
+                {job.companyDescription}
+              </p>
+
+              <dl className="mt-6 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
+                <div>
+                  <dt className="text-sm text-slate-500">Industry</dt>
+                  <dd className="mt-1 font-semibold text-slate-800">
+                    {job.industry}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-slate-500">Work arrangement</dt>
+                  <dd className="mt-1 font-semibold text-slate-800">
+                    {job.workplace}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-slate-500">Location</dt>
+                  <dd className="mt-1 font-semibold text-slate-800">
+                    {job.location}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-slate-500">Company website</dt>
+                  <dd className="mt-1 font-semibold text-slate-800">
+                    Not provided
+                  </dd>
+                </div>
+              </dl>
+            </section>
           </div>
 
-          <Link className="button button-primary detail-apply" to="/">
-            Back to Job Board
-          </Link>
-        </div>
-      </section>
+          <aside className="space-y-6 lg:sticky lg:top-6">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-bold text-slate-900">
+                Job Overview
+              </h2>
+              <p className="mt-2 text-sm text-slate-500">
+                A quick summary of this role
+              </p>
 
-      <div className="details-layout">
-        <div className="details-main">
-          <section className="content-card">
-            <p className="eyebrow">The role</p>
-            <h2>Job Description</h2>
-            <p className="body-copy">{job.description}</p>
+              <dl className="mt-5 space-y-4">
+                {[
+                  ["Employment Type", job.type],
+                  ["Experience Level", job.experience],
+                  ["Work Location", job.workplace],
+                  ["Location", job.location],
+                  ["Monthly Salary", job.salaryLabel],
+                  ["Company", job.company],
+                ].map(([label, value]) => (
+                  <div
+                    className="flex flex-col gap-1 border-b border-slate-100 pb-3"
+                    key={label}
+                  >
+                    <dt className="text-sm text-slate-500">{label}</dt>
+                    <dd className="font-semibold text-slate-800">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
 
-            <h3>Key Responsibilities</h3>
-            <ul className="check-list">
-              {job.responsibilities.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          </section>
-
-          <section className="content-card">
-            <p className="eyebrow">What you'll need</p>
-            <h2>Required Skills</h2>
-            <p className="body-copy">Skills and qualifications for this role.</p>
-            <div className="detail-skills">
-              {job.skills.map((skill) => <span className="skill-chip" key={skill}>{skill}</span>)}
-            </div>
-
-            <div className="qualifications">
-              <h3>Qualifications</h3>
-              <ul>
-                {job.qualifications.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
-          </section>
-
-          <section className="content-card company-card">
-            <div className="company-heading">
-              <div className="detail-company-mark small-mark" aria-hidden="true">{job.initial}</div>
-              <div>
-                <p className="eyebrow">Meet the employer</p>
-                <h2>About {job.company}</h2>
-                <p className="muted-copy">Company background · Sample profile</p>
+            <section className="rounded-2xl bg-indigo-600 p-6 text-white shadow-sm">
+              <div
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-xl"
+                aria-hidden="true"
+              >
+                ✓
               </div>
-            </div>
-            <p className="body-copy">{job.companyDescription}</p>
-            <dl className="company-facts">
-              <div><dt>Industry</dt><dd>{job.industry}</dd></div>
-              <div><dt>Work arrangement</dt><dd>{job.workplace}</dd></div>
-              <div><dt>Location</dt><dd>{job.location}</dd></div>
-              <div><dt>Company website</dt><dd>Not provided</dd></div>
-            </dl>
-          </section>
+              <h2 className="mt-4 text-xl font-bold">
+                Track this opportunity
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-indigo-100">
+                Keep your job search organized by adding this opportunity to
+                your tracker.
+              </p>
+              <button
+                className="mt-5 w-full rounded-xl bg-white px-4 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                type="button"
+                aria-pressed={isTracked}
+                onClick={toggleTracked}
+              >
+                {isTracked ? "Remove from Tracker" : "Add to Tracker"}
+              </button>
+            </section>
+          </aside>
         </div>
-
-        <aside className="details-sidebar">
-          <section className="content-card overview-card">
-            <h2>Job Overview</h2>
-            <p className="muted-copy">A quick summary of this role</p>
-            <dl className="overview-list">
-              <div><dt>Employment Type</dt><dd>{job.type}</dd></div>
-              <div><dt>Experience Level</dt><dd>{job.experience}</dd></div>
-              <div><dt>Work Location</dt><dd>{job.workplace}</dd></div>
-              <div><dt>Location</dt><dd>{job.location}</dd></div>
-              <div><dt>Monthly Salary</dt><dd className="salary-value">{job.salaryLabel}</dd></div>
-              <div><dt>Company</dt><dd>{job.company}</dd></div>
-            </dl>
-          </section>
-
-          <section className="track-card">
-            <div className="track-icon" aria-hidden="true">✓</div>
-            <h2>Track this opportunity</h2>
-            <p>Keep your job search organized by adding this opportunity to your tracker.</p>
-            <button className="button button-primary" type="button" aria-pressed={isTracked} onClick={toggleTracked}>
-              {isTracked ? "Added to Tracker" : "Add to Tracker"}
-            </button>
-          </section>
-        </aside>
       </div>
-    </div>
+    </main>
   );
 }
