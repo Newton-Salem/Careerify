@@ -16,6 +16,8 @@ import ApplicationPipeline from "./pages/ApplicationPipeline";
 import NotFound from "./pages/NotFound";
 import JobBoard from "./pages/JobBoard";
 import JobDetails from "./pages/JobDetails";
+import Dashboard from "./pages/Dashboard";
+import Profile from "./pages/Profile";
 /*
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
@@ -40,7 +42,7 @@ function App() {
 
           <Route path="/" element={<Home />} />
 
-          {/* <Route path="/dashboard" element={<Dashboard />} /> */}
+          <Route path="/dashboard" element={<Dashboard />} />
 
           { <Route path="/job-board" element={<JobBoard />} /> }
 
@@ -65,7 +67,7 @@ function App() {
 
           <Route path="/register" element={<Register />} />
 
-          {/* <Route path="/profile" element={<Profile />} /> */}
+          <Route path="/profile" element={<Profile />} />
 
           <Route path="*" element={<NotFound />} />
 
