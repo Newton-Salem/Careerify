@@ -12,3 +12,8 @@ Laila Mohamed 202400388
 
 # Wireframes
 https://drive.google.com/file/d/1nId71fHIBNRuAJNs7oqYO8fptFsZqlr_/view?usp=sharing
+
+# RUN Instructions
+cd frontend
+npm install
+npm run dev
