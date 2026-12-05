@@ -17,7 +17,17 @@ import {
 
 function Dashboard() {
 
-  const { user, applications } = useAppContext();
+  const { user, applications: rawApplications } = useAppContext();
+
+  const applications = rawApplications.map((app) => {
+    const status = (app.status || "").trim().toLowerCase();
+
+    return {
+      ...app,
+      status: status.charAt(0).toUpperCase() + status.slice(1),
+      date: app.appliedDate || app.date || ""
+    };
+  });
 
 
   const totalApplications = applications.length;
@@ -72,18 +82,27 @@ function Dashboard() {
   }));
 
 
+  const employmentLabels = {
+    "full-time": "Full-time",
+    "remote": "Remote",
+    "internship": "Internship",
+    "contract": "Contract"
+  };
+
+  function getEmploymentType(app) {
+    const type = (app.employmentType || "").trim().toLowerCase();
+
+    return employmentLabels[type] || "Not specified";
+  }
+
   const workTypes = [
-    ...new Set(
-      applications.map(
-        (app) => app.workType || "Unknown"
-      )
-    )
+    ...new Set(applications.map(getEmploymentType))
   ];
 
   const workTypeData = workTypes.map((type) => ({
     name: type,
     value: applications.filter(
-      (app) => (app.workType || "Unknown") === type
+      (app) => getEmploymentType(app) === type
     ).length
   }));
 
@@ -308,11 +327,11 @@ function Dashboard() {
             <div className="px-6 py-5 border-b border-slate-100">
 
               <h2 className="font-semibold text-lg">
-                Work Type Distribution
+                Employment Type Distribution
               </h2>
 
               <p className="text-xs text-slate-500 mt-1">
-                Applications by work arrangement
+                Applications by employment type
               </p>
 
             </div>
