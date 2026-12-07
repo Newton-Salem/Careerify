@@ -4,8 +4,8 @@
     "company": "Google",
     "jobTitle": "Frontend Developer Intern",
     "location": "Cairo, Egypt",
-    "workType": "Remote",
-    "date": "2026-12-01",
+    "employmentType": "internship",
+    "appliedDate": "2026-12-01",
     "status": "Applied"
   },
   {
@@ -13,8 +13,8 @@
     "company": "Microsoft",
     "jobTitle": "Software Engineer Intern",
     "location": "Cairo, Egypt",
-    "workType": "Hybrid",
-    "date": "2026-12-02",
+    "employmentType": "internship",
+    "appliedDate": "2026-12-02",
     "status": "Interviewing"
   },
   {
@@ -22,8 +22,8 @@
     "company": "Amazon",
     "jobTitle": "QA Automation Intern",
     "location": "Remote",
-    "workType": "Remote",
-    "date": "2026-12-03",
+    "employmentType": "remote",
+    "appliedDate": "2026-12-03",
     "status": "Saved"
   },
   {
@@ -31,8 +31,8 @@
     "company": "Vodafone",
     "jobTitle": "Software Tester Intern",
     "location": "Cairo, Egypt",
-    "workType": "On-site",
-    "date": "2026-12-04",
+    "employmentType": "internship",
+    "appliedDate": "2026-12-04",
     "status": "Offered"
   }
 ]

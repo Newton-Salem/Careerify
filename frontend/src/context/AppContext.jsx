@@ -1,70 +1,46 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import applicationsData from "../data/applications.json";
+import auth from "../services/auth";
+import { STORAGE_KEYS, getItem, setItem } from "../services/storage";
 
 const AppContext = createContext(null);
 
-// Helper function to safely read data from localStorage
-function getStoredData(key, fallback) {
-  try {
-    const storedData = localStorage.getItem(key);
-
-    return storedData ? JSON.parse(storedData) : fallback;
-  } catch (error) {
-    console.error(`Error reading ${key}:`, error);
-    return fallback;
-  }
-}
-
 export function AppProvider({ children }) {
-  // User Authentication
-  const [user, setUser] = useState(() =>
-    getStoredData("careerify_user", null)
-  );
+  // User (read from auth service)
+  const [user, setUser] = useState(() => auth.getCurrentUser());
 
   // Applications
   const [applications, setApplications] = useState(() =>
-    getStoredData("careerify_applications", applicationsData)
+    getItem(STORAGE_KEYS.APPLICATIONS, applicationsData)
   );
 
-  // Jobs
-  const [jobs, setJobs] = useState(() =>
-    getStoredData("careerify_jobs", [])
-  );
-
-  // Save user whenever it changes
+  // Keep the saved user updated (needed when profile is edited)
   useEffect(() => {
     if (user) {
-      localStorage.setItem("careerify_user", JSON.stringify(user));
-    } else {
-      localStorage.removeItem("careerify_user");
+      auth.updateCurrentUser(user);
     }
   }, [user]);
 
   // Save applications whenever they change
   useEffect(() => {
-    localStorage.setItem(
-      "careerify_applications",
-      JSON.stringify(applications)
-    );
+    setItem(STORAGE_KEYS.APPLICATIONS, applications);
   }, [applications]);
 
-  // Save jobs whenever they change
-  useEffect(() => {
-    localStorage.setItem("careerify_jobs", JSON.stringify(jobs));
-  }, [jobs]);
-
-  // Login
-  function login(userData) {
-    setUser(userData);
+  // Login (auth.login checks email and password)
+  async function login(data) {
+    const loggedInUser = await auth.login(data);
+    setUser(loggedInUser);
   }
 
   // Register
-  function register(userData) {
-    setUser(userData);
+  async function register(data) {
+    const newUser = await auth.register(data);
+    setUser(newUser);
   }
 
   // Logout
   function logout() {
+    auth.logout();
     setUser(null);
   }
 
@@ -97,6 +73,35 @@ export function AppProvider({ children }) {
     );
   }
 
+  // Is this job already added to the tracker?
+  function isJobTracked(jobId) {
+    return applications.some(
+      (application) => application.jobId === jobId
+    );
+  }
+
+  // Add a job to the tracker as "Saved", or remove it if it is already there
+  function toggleTrackedJob(job) {
+    const existing = applications.find(
+      (application) => application.jobId === job.id
+    );
+
+    if (existing) {
+      deleteApplication(existing.id);
+      return;
+    }
+
+    addApplication({
+      jobId: job.id,
+      company: job.company,
+      jobTitle: job.title,
+      location: job.location,
+      employmentType: job.type.toLowerCase(),
+      salary: job.salaryMin ? job.salaryLabel : "",
+      status: "Saved",
+    });
+  }
+
   const value = {
     user,
     setUser,
@@ -109,9 +114,8 @@ export function AppProvider({ children }) {
     addApplication,
     updateApplication,
     deleteApplication,
-
-    jobs,
-    setJobs,
+    isJobTracked,
+    toggleTrackedJob,
   };
 
   return (

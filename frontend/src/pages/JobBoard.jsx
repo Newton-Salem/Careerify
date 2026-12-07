@@ -1,11 +1,31 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import JobCard from "../components/JobCard.jsx";
+import Button from "../components/Button";
+import InputField from "../components/InputField";
+import SelectField from "../components/SelectField";
+import { useAppContext } from "../context/AppContext";
 import jobsData from "../data/jobs.json";
 
 const workModes = ["Remote", "Hybrid", "On-site"];
 const jobTypes = ["Internship", "Full-time", "Part-time", "Contract"];
-const experienceLevels = ["Entry level", "Mid-level", "Senior"];
+
+const experienceOptions = ["Entry level", "Mid-level", "Senior"].map(
+  (level) => ({ value: level, label: level })
+);
+
+const salaryOptions = [
+  { value: "10000", label: "EGP 10,000+" },
+  { value: "20000", label: "EGP 20,000+" },
+  { value: "30000", label: "EGP 30,000+" },
+  { value: "unspecified", label: "Not specified" },
+];
+
+const sortOptions = [
+  { value: "newest", label: "Newest" },
+  { value: "salary", label: "Salary" },
+  { value: "title", label: "Job title" },
+];
 
 const jobs = jobsData.map((job, index) => ({
   ...job,
@@ -21,24 +41,17 @@ const jobs = jobsData.map((job, index) => ({
   ][index % 3],
 }));
 
-function readSavedJobs() {
-  try {
-    return JSON.parse(localStorage.getItem("careerify-saved-jobs") || "[]");
-  } catch {
-    return [];
-  }
-}
-
 export default function JobBoard() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { isJobTracked, toggleTrackedJob } = useAppContext();
+
   const [keyword, setKeyword] = useState(searchParams.get("q") || "");
   const [location, setLocation] = useState(searchParams.get("location") || "");
   const [selectedModes, setSelectedModes] = useState([]);
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [experience, setExperience] = useState("");
-  const [salary, setSalary] = useState("any");
-  const [sortBy, setSortBy] = useState("recommended");
-  const [savedJobs, setSavedJobs] = useState(readSavedJobs);
+  const [salary, setSalary] = useState("");
+  const [sortBy, setSortBy] = useState("");
 
   const filteredJobs = useMemo(() => {
     const query = keyword.trim().toLowerCase();
@@ -66,7 +79,7 @@ export default function JobBoard() {
         selectedTypes.length === 0 || selectedTypes.includes(job.type);
       const matchesExperience = !experience || job.experience === experience;
       const matchesSalary =
-        salary === "any" ||
+        !salary ||
         (salary === "unspecified" && job.salaryMax === null) ||
         (salary !== "unspecified" &&
           job.salaryMax !== null &&
@@ -109,25 +122,14 @@ export default function JobBoard() {
     );
   }
 
-  function toggleSavedJob(jobId) {
-    setSavedJobs((current) => {
-      const next = current.includes(jobId)
-        ? current.filter((id) => id !== jobId)
-        : [...current, jobId];
-
-      localStorage.setItem("careerify-saved-jobs", JSON.stringify(next));
-      return next;
-    });
-  }
-
   function clearFilters() {
     setKeyword("");
     setLocation("");
     setSelectedModes([]);
     setSelectedTypes([]);
     setExperience("");
-    setSalary("any");
-    setSortBy("recommended");
+    setSalary("");
+    setSortBy("");
     setSearchParams({});
   }
 
@@ -140,9 +142,6 @@ export default function JobBoard() {
 
     setSearchParams(next);
   }
-
-  const inputClasses =
-    "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30";
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -163,46 +162,24 @@ export default function JobBoard() {
             onSubmit={handleSearch}
             className="mt-8 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end"
           >
-            <div>
-              <label
-                htmlFor="job-keyword"
-                className="text-sm font-semibold text-slate-700"
-              >
-                Job title, skills, or tech stack
-              </label>
-              <input
-                id="job-keyword"
-                type="search"
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
-                placeholder="e.g. Python, Backend Developer"
-                className={inputClasses}
-              />
-            </div>
+            <InputField
+              label="Job title, skills, or tech stack"
+              name="keyword"
+              type="search"
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="e.g. Python, Backend Developer"
+            />
 
-            <div>
-              <label
-                htmlFor="job-location"
-                className="text-sm font-semibold text-slate-700"
-              >
-                Location
-              </label>
-              <input
-                id="job-location"
-                type="text"
-                value={location}
-                onChange={(event) => setLocation(event.target.value)}
-                placeholder="e.g. Cairo or Remote"
-                className={inputClasses}
-              />
-            </div>
+            <InputField
+              label="Location"
+              name="location"
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              placeholder="e.g. Cairo or Remote"
+            />
 
-            <button
-              className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white transition hover:bg-indigo-700"
-              type="submit"
-            >
-              Search Jobs
-            </button>
+            <Button type="submit">Search Jobs</Button>
           </form>
         </div>
       </section>
@@ -212,13 +189,9 @@ export default function JobBoard() {
           <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-slate-900">Filters</h2>
-              <button
-                className="text-sm font-semibold text-indigo-600 hover:text-indigo-800"
-                type="button"
-                onClick={clearFilters}
-              >
+              <Button variant="secondary" size="sm" onClick={clearFilters}>
                 Clear all
-              </button>
+              </Button>
             </div>
 
             <fieldset className="mt-6 space-y-3">
@@ -244,46 +217,25 @@ export default function JobBoard() {
             </fieldset>
 
             <div className="mt-6">
-              <label
-                className="text-sm font-bold text-slate-700"
-                htmlFor="experience-filter"
-              >
-                Experience level
-              </label>
-              <select
-                id="experience-filter"
-                className={inputClasses}
+              <SelectField
+                label="Experience level"
+                name="experience"
                 value={experience}
                 onChange={(event) => setExperience(event.target.value)}
-              >
-                <option value="">All experience levels</option>
-                {experienceLevels.map((level) => (
-                  <option key={level} value={level}>
-                    {level}
-                  </option>
-                ))}
-              </select>
+                options={experienceOptions}
+                placeholder="All experience levels"
+              />
             </div>
 
             <div className="mt-6">
-              <label
-                className="text-sm font-bold text-slate-700"
-                htmlFor="salary-filter"
-              >
-                Minimum monthly salary
-              </label>
-              <select
-                id="salary-filter"
-                className={inputClasses}
+              <SelectField
+                label="Minimum monthly salary"
+                name="salary"
                 value={salary}
                 onChange={(event) => setSalary(event.target.value)}
-              >
-                <option value="any">Any salary</option>
-                <option value="10000">EGP 10,000+</option>
-                <option value="20000">EGP 20,000+</option>
-                <option value="30000">EGP 30,000+</option>
-                <option value="unspecified">Not specified</option>
-              </select>
+                options={salaryOptions}
+                placeholder="Any salary"
+              />
             </div>
 
             <fieldset className="mt-6 space-y-3">
@@ -325,23 +277,14 @@ export default function JobBoard() {
               </div>
 
               <div className="sm:w-48">
-                <label
-                  className="text-sm font-semibold text-slate-700"
-                  htmlFor="sort-jobs"
-                >
-                  Sort by
-                </label>
-                <select
-                  id="sort-jobs"
-                  className={inputClasses}
+                <SelectField
+                  label="Sort by"
+                  name="sort"
                   value={sortBy}
                   onChange={(event) => setSortBy(event.target.value)}
-                >
-                  <option value="recommended">Recommended</option>
-                  <option value="newest">Newest</option>
-                  <option value="salary">Salary</option>
-                  <option value="title">Job title</option>
-                </select>
+                  options={sortOptions}
+                  placeholder="Recommended"
+                />
               </div>
             </div>
 
@@ -351,8 +294,8 @@ export default function JobBoard() {
                   <JobCard
                     key={job.id}
                     job={job}
-                    isSaved={savedJobs.includes(job.id)}
-                    onToggleSave={toggleSavedJob}
+                    isSaved={isJobTracked(job.id)}
+                    onToggleSave={() => toggleTrackedJob(job)}
                   />
                 ))}
               </div>
@@ -365,13 +308,9 @@ export default function JobBoard() {
                   Try another keyword or clear a filter to see more
                   opportunities.
                 </p>
-                <button
-                  className="mt-5 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700"
-                  type="button"
-                  onClick={clearFilters}
-                >
-                  Clear filters
-                </button>
+                <div className="mt-5 flex justify-center">
+                  <Button onClick={clearFilters}>Clear filters</Button>
+                </div>
               </div>
             )}
           </div>

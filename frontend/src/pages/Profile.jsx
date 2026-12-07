@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
+import Button from "../components/Button";
 import Sidebar from "../components/Sidebar";
 
 const cardClass =
@@ -365,13 +366,9 @@ function ProfileContent({ user, setUser, onLogout }) {
           </div>
 
           {!isEditing && (
-            <button
-              type="button"
-              onClick={handleEdit}
-              className={buttonClass}
-            >
+            <Button size="sm" onClick={handleEdit}>
               Edit Profile
-            </button>
+            </Button>
           )}
 
         </div>
@@ -630,21 +627,13 @@ function ProfileContent({ user, setUser, onLogout }) {
 
         {isEditing && (
           <div className="flex flex-wrap justify-end gap-3 mb-5">
+            <Button variant="secondary" size="sm" onClick={handleCancel}>
+                Cancel
+            </Button>
 
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="border border-slate-200 bg-white rounded-lg px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              className={buttonClass}
-            >
+            <Button type="submit" size="sm">
               Save Changes
-            </button>
+            </Button>
 
           </div>
         )}
@@ -727,13 +716,9 @@ function ProfileContent({ user, setUser, onLogout }) {
 
           </div>
 
-          <button
-            type="button"
-            onClick={onLogout}
-            className="border border-rose-200 text-rose-600 px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-rose-50 transition"
-          >
-            Sign Out
-          </button>
+            <Button variant="danger" size="sm" onClick={onLogout}>
+              Sign Out
+            </Button>
 
         </div>
 
