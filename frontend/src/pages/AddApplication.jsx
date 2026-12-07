@@ -36,11 +36,12 @@ const employmentTypes = [
 ];
 
 const statuses = [
-    { value: "saved", label: "Saved" },
-    { value: "applied", label: "Applied" },
-    { value: "interviewing", label: "Interviewing" },
-    { value: "offered", label: "Offered" },
-    { value: "closed", label: "Closed" }
+    { value: "Saved", label: "Saved" },
+    { value: "Applied", label: "Applied" },
+    { value: "Interviewing", label: "Interviewing" },
+    { value: "Offered", label: "Offered" },
+    { value: "Rejected", label: "Rejected" },
+    { value: "Closed", label: "Closed" }
 ];
 
 export default function AddApplication() {

@@ -86,11 +86,12 @@ export function validateApplication(values) {
     ];
 
     const statuses = [
-        "saved",
-        "applied",
-        "interviewing",
-        "offered",
-        "closed"
+        "Saved",
+        "Applied",
+        "Interviewing",
+        "Offered",
+        "Rejected",
+        "Closed"
     ];
 
     if (!values.jobTitle.trim()) {

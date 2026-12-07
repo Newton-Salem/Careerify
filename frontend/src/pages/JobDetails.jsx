@@ -1,50 +1,12 @@
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import Button from "../components/Button";
+import { useAppContext } from "../context/AppContext";
 import jobsData from "../data/jobs.json";
 
 export default function JobDetails() {
   const { id } = useParams();
   const job = jobsData.find((item) => item.id === id);
-
-  const [isTracked, setIsTracked] = useState(() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem("careerify-tracked-jobs") || "[]"
-      ).includes(id);
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      const tracked = JSON.parse(
-        localStorage.getItem("careerify-tracked-jobs") || "[]"
-      );
-      setIsTracked(tracked.includes(id));
-    } catch {
-      setIsTracked(false);
-    }
-  }, [id]);
-
-  function toggleTracked() {
-    let tracked = [];
-
-    try {
-      tracked = JSON.parse(
-        localStorage.getItem("careerify-tracked-jobs") || "[]"
-      );
-    } catch {
-      tracked = [];
-    }
-
-    const next = tracked.includes(id)
-      ? tracked.filter((jobId) => jobId !== id)
-      : [...tracked, id];
-
-    localStorage.setItem("careerify-tracked-jobs", JSON.stringify(next));
-    setIsTracked(next.includes(id));
-  }
+  const { isJobTracked, toggleTrackedJob } = useAppContext();
 
   if (!job) {
     return (
@@ -274,14 +236,15 @@ export default function JobDetails() {
                 Keep your job search organized by adding this opportunity to
                 your tracker.
               </p>
-              <button
-                className="mt-5 w-full rounded-xl bg-white px-4 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50"
-                type="button"
-                aria-pressed={isTracked}
-                onClick={toggleTracked}
+              <Button
+                variant="secondary"
+                fullWidth
+                className="mt-5 text-indigo-700"
+                aria-pressed={isJobTracked(job.id)}
+                onClick={() => toggleTrackedJob(job)}
               >
-                {isTracked ? "Remove from Tracker" : "Add to Tracker"}
-              </button>
+                {isJobTracked(job.id) ? "Remove from Tracker" : "Add to Tracker"}
+              </Button>
             </section>
           </aside>
         </div>

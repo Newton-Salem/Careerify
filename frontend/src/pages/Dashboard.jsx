@@ -115,7 +115,7 @@ function Dashboard() {
 
   const recentApplications = [...applications]
     .sort(
-      (a, b) => new Date(b.date) - new Date(a.date)
+      (a, b) => new Date(b.date || 0) - new Date(a.date || 0)
     )
     .slice(0, 5);
 

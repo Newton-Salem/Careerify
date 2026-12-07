@@ -1,6 +1,13 @@
 import Button from "./Button";
 import SelectField from "./SelectField";
 
+const typeLabels = {
+  "full-time": "Full-time",
+  remote: "Remote",
+  internship: "Internship",
+  contract: "Contract",
+};
+
 export default function ApplicationCard({
   application,
   onStatusChange,
@@ -29,6 +36,8 @@ export default function ApplicationCard({
     statusColors[application.status] ||
     "bg-slate-100 text-slate-700";
 
+  const typeLabel = typeLabels[application.employmentType];
+
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
 
@@ -42,16 +51,16 @@ export default function ApplicationCard({
         {application.jobTitle}
       </h3>
 
-      {/* Location */}
+      {/* Location and type */}
       <p className="mt-2 text-sm text-slate-600">
         {application.location || "Location not specified"}
-        {application.workType && ` · ${application.workType}`}
+        {typeLabel && ` · ${typeLabel}`}
       </p>
 
       {/* Date */}
       <div className="mt-4 border-t border-slate-100 pt-3">
         <p className="text-xs text-slate-500">
-          Applied: {application.date || "Not specified"}
+          Date applied: {application.appliedDate || "Not specified"}
         </p>
       </div>
 
@@ -75,6 +84,7 @@ export default function ApplicationCard({
 
         <Button
           variant="secondary"
+          size="sm"
           className="flex-1 border-indigo-200 text-indigo-600 hover:bg-indigo-50"
           onClick={() => onEdit(application.id)}
         >
@@ -83,6 +93,7 @@ export default function ApplicationCard({
 
         <Button
           variant="danger"
+          size="sm"
           className="flex-1"
           onClick={() => onDelete(application.id)}
         >
