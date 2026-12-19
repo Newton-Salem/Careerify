@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -11,12 +12,23 @@ import SelectField from "../components/SelectField";
 export default function ApplicationPipeline() {
   const navigate = useNavigate();
 
-  // Get applications and functions from AppContext
   const {
     applications,
     updateApplication,
     deleteApplication,
+    loading,
+    error,
+    fetchApplications,
   } = useAppContext();
+
+  const [search, setSearch] = useState("");
+  const [filterStatus, setFilterStatus] = useState("All");
+
+  const [actionError, setActionError] = useState("");
+  const [busyId, setBusyId] = useState(null);
+
+  const isLoading = Boolean(loading?.applications);
+  const apiError = error?.applications;
 
   const statuses = [
     "Saved",
@@ -27,24 +39,44 @@ export default function ApplicationPipeline() {
     "Closed",
   ];
 
-  // Search and filter states
-  const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("All");
-
   // Update application status
-  const handleStatusChange = (id, newStatus) => {
-    updateApplication(id, { status: newStatus });
+  const handleStatusChange = async (id, newStatus) => {
+    try {
+      setBusyId(id);
+      setActionError("");
+
+      await updateApplication(id, {
+        status: newStatus,
+      });
+    } catch (err) {
+      setActionError(
+        err.message || "Failed to update application."
+      );
+    } finally {
+      setBusyId(null);
+    }
   };
 
   // Delete application
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this application?"
     );
 
     if (!confirmed) return;
 
-    deleteApplication(id);
+    try {
+      setBusyId(id);
+      setActionError("");
+
+      await deleteApplication(id);
+    } catch (err) {
+      setActionError(
+        err.message || "Failed to delete application."
+      );
+    } finally {
+      setBusyId(null);
+    }
   };
 
   // Edit application
@@ -53,19 +85,21 @@ export default function ApplicationPipeline() {
   };
 
   // Search and filter applications
-  const filteredApplications = applications.filter((application) => {
-    const searchText = search.toLowerCase();
+  const filteredApplications = applications.filter(
+    (application) => {
+      const searchText = search.toLowerCase();
 
-    const matchesSearch =
-      application.company?.toLowerCase().includes(searchText) ||
-      application.jobTitle?.toLowerCase().includes(searchText);
+      const matchesSearch =
+        application.company?.toLowerCase().includes(searchText) ||
+        application.jobTitle?.toLowerCase().includes(searchText);
 
-    const matchesStatus =
-      filterStatus === "All" ||
-      application.status === filterStatus;
+      const matchesStatus =
+        filterStatus === "All" ||
+        application.status === filterStatus;
 
-    return matchesSearch && matchesStatus;
-  });
+      return matchesSearch && matchesStatus;
+    }
+  );
 
   // Get applications by status
   const getApplicationsByStatus = (status) => {
@@ -100,12 +134,10 @@ export default function ApplicationPipeline() {
 
   return (
     <main className="min-h-screen bg-slate-50">
-
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
 
         {/* Page Header */}
         <section className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600">
               Your Applications
@@ -127,15 +159,60 @@ export default function ApplicationPipeline() {
             </span>
             Add Application
           </Button>
-
         </section>
+
+        {/* Action Error */}
+        {actionError && (
+          <div
+            role="alert"
+            className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          >
+            {actionError}
+          </div>
+        )}
+
+        {/* API Error */}
+        {apiError && (
+          <div
+            role="alert"
+            className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4"
+          >
+            <p className="text-sm text-red-700">
+              {apiError}
+            </p>
+
+            <Button
+              size="sm"
+              variant="secondary"
+              className="mt-3"
+              onClick={() => fetchApplications().catch(() => {})}
+            >
+              Try Again
+            </Button>
+          </div>
+        )}
+
+        {/* Loading State */}
+        {isLoading && (
+          <div
+            role="status"
+            className="mb-5 rounded-xl border border-slate-200 bg-white p-8 text-center"
+          >
+            <p className="font-medium text-slate-700">
+              Loading applications...
+            </p>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Please wait while we fetch your data.
+            </p>
+          </div>
+        )}
 
         {/* Summary Cards */}
         <section
           aria-label="Application summary"
           className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
         >
-
           <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
             <p className="text-sm text-slate-500">
               Total Applications
@@ -171,12 +248,10 @@ export default function ApplicationPipeline() {
               {offeredCount}
             </p>
           </div>
-
         </section>
 
         {/* Search and Filter */}
         <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-
           <InputField
             label="Search Applications"
             name="search"
@@ -194,90 +269,100 @@ export default function ApplicationPipeline() {
             options={statusOptions}
             placeholder="Select status"
           />
-
         </section>
 
         {/* Applications Board */}
-        <section
-          aria-label="Applications grouped by status"
-          className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3"
-        >
+        {!isLoading && !apiError && (
+          <section
+            aria-label="Applications grouped by status"
+            className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-3"
+          >
+            {statuses.map((status) => {
+              const statusApplications =
+                getApplicationsByStatus(status);
 
-          {statuses.map((status) => {
-            const statusApplications =
-              getApplicationsByStatus(status);
+              if (
+                filterStatus !== "All" &&
+                filterStatus !== status
+              ) {
+                return null;
+              }
 
-            if (search && statusApplications.length === 0) {
-              return null;
-            }
+              if (
+                search &&
+                statusApplications.length === 0
+              ) {
+                return null;
+              }
 
-            if (
-              filterStatus !== "All" &&
-              filterStatus !== status
-            ) {
-              return null;
-            }
+              return (
+                <section
+                  key={status}
+                  aria-label={`${status} applications`}
+                  className="rounded-xl border border-slate-200 bg-slate-100/70 p-3 sm:p-4"
+                >
+                  <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                    <h2 className="font-bold text-slate-800">
+                      {status}
+                    </h2>
 
-            return (
-              <section
-                key={status}
-                aria-label={`${status} applications`}
-                className="rounded-xl border border-slate-200 bg-slate-100/70 p-3 sm:p-4"
-              >
+                    <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-600">
+                      {statusApplications.length}
+                    </span>
+                  </div>
 
-                <div className="mb-3 flex items-center justify-between gap-2 px-1">
-                  <h2 className="font-bold text-slate-800">
-                    {status}
-                  </h2>
+                  <div className="space-y-3">
+                    {statusApplications.map((application) => (
+                      <ApplicationCard
+                        key={application.id}
+                        application={application}
+                        onStatusChange={handleStatusChange}
+                        onDelete={handleDelete}
+                        onEdit={handleEdit}
+                        isBusy={busyId === application.id}
+                      />
+                    ))}
 
-                  <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-600">
-                    {statusApplications.length}
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-
-                  {statusApplications.map((application) => (
-                    <ApplicationCard
-                      key={application.id}
-                      application={application}
-                      onStatusChange={handleStatusChange}
-                      onDelete={handleDelete}
-                      onEdit={handleEdit}
-                    />
-                  ))}
-
-                  {statusApplications.length === 0 && (
-                    <p className="rounded-lg border border-dashed border-slate-300 bg-white p-5 text-center text-sm text-slate-500">
-                      No applications in this stage.
-                    </p>
-                  )}
-
-                </div>
-
-              </section>
-            );
-          })}
-
-        </section>
-
-        {/* No Search Results */}
-        {filteredApplications.length === 0 && (
-          <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-
-            <h2 className="text-lg font-semibold text-slate-800">
-              No Applications Found
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Try changing your search or filter.
-            </p>
-
-          </div>
+                    {statusApplications.length === 0 && (
+                      <p className="rounded-lg border border-dashed border-slate-300 bg-white p-5 text-center text-sm text-slate-500">
+                        No applications in this stage.
+                      </p>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </section>
         )}
 
-      </div>
+        {/* Empty State */}
+        {!isLoading &&
+          !apiError &&
+          filteredApplications.length === 0 && (
+            <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+              <h2 className="text-lg font-semibold text-slate-800">
+                {applications.length === 0
+                  ? "No Applications Yet"
+                  : "No Applications Found"}
+              </h2>
 
+              <p className="mt-2 text-sm text-slate-500">
+                {applications.length === 0
+                  ? "Start tracking your job applications by adding your first application."
+                  : "Try changing your search or filter."}
+              </p>
+
+              {applications.length === 0 && (
+                <Button
+                  className="mt-5"
+                  onClick={() => navigate("/add-application")}
+                >
+                  Add Your First Application
+                </Button>
+              )}
+            </div>
+          )}
+      </div>
     </main>
   );
 }

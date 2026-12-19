@@ -1,3 +1,4 @@
+
 import Button from "./Button";
 import SelectField from "./SelectField";
 
@@ -8,35 +9,38 @@ const typeLabels = {
   contract: "Contract",
 };
 
+const statuses = [
+  { value: "Saved", label: "Saved" },
+  { value: "Applied", label: "Applied" },
+  { value: "Interviewing", label: "Interviewing" },
+  { value: "Offered", label: "Offered" },
+  { value: "Rejected", label: "Rejected" },
+  { value: "Closed", label: "Closed" },
+];
+
+const statusColors = {
+  Saved: "bg-slate-100 text-slate-700",
+  Applied: "bg-blue-50 text-blue-700",
+  Interviewing: "bg-amber-50 text-amber-800",
+  Offered: "bg-emerald-50 text-emerald-800",
+  Rejected: "bg-red-50 text-red-700",
+  Closed: "bg-gray-100 text-gray-700",
+};
+
 export default function ApplicationCard({
   application,
   onStatusChange,
   onDelete,
   onEdit,
+  isBusy = false,
 }) {
-  const statuses = [
-    { value: "Saved", label: "Saved" },
-    { value: "Applied", label: "Applied" },
-    { value: "Interviewing", label: "Interviewing" },
-    { value: "Offered", label: "Offered" },
-    { value: "Rejected", label: "Rejected" },
-    { value: "Closed", label: "Closed" },
-  ];
-
-  const statusColors = {
-    Saved: "bg-slate-100 text-slate-700",
-    Applied: "bg-blue-50 text-blue-700",
-    Interviewing: "bg-amber-50 text-amber-800",
-    Offered: "bg-emerald-50 text-emerald-800",
-    Rejected: "bg-red-50 text-red-700",
-    Closed: "bg-gray-100 text-gray-700",
-  };
-
   const statusClass =
     statusColors[application.status] ||
     "bg-slate-100 text-slate-700";
 
-  const typeLabel = typeLabels[application.employmentType];
+  const typeLabel =
+    typeLabels[application.employmentType] ||
+    typeLabels[application.type?.toLowerCase()];
 
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
@@ -76,17 +80,18 @@ export default function ApplicationCard({
           options={statuses}
           placeholder="Select status"
           className={statusClass}
+          disabled={isBusy}
         />
       </div>
 
       {/* Actions */}
       <div className="mt-4 flex gap-2">
-
         <Button
           variant="secondary"
           size="sm"
           className="flex-1 border-indigo-200 text-indigo-600 hover:bg-indigo-50"
           onClick={() => onEdit(application.id)}
+          disabled={isBusy}
         >
           Edit
         </Button>
@@ -96,10 +101,10 @@ export default function ApplicationCard({
           size="sm"
           className="flex-1"
           onClick={() => onDelete(application.id)}
+          disabled={isBusy}
         >
-          Delete
+          {isBusy ? "Please wait..." : "Delete"}
         </Button>
-
       </div>
 
     </article>

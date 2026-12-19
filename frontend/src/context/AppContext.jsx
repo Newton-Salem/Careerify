@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useCallback,
@@ -6,8 +7,10 @@ import {
   useMemo,
   useState,
 } from "react";
+
 import auth from "../services/auth";
 import { getJobs } from "../services/jobsService";
+
 import {
   getApplications,
   createApplication,
@@ -20,7 +23,7 @@ const AppContext = createContext(null);
 const messageOf = (err) => err?.message || "Something went wrong";
 
 export function AppProvider({ children }) {
-  // ---- User (demo auth stays in services/auth.js) ----------------------
+  // ---- User -------------------------------------------------------------
   const [user, setUser] = useState(() => auth.getCurrentUser());
 
   // ---- Server data ------------------------------------------------------
@@ -32,6 +35,7 @@ export function AppProvider({ children }) {
     applications: false,
     profile: false,
   });
+
   const [error, setError] = useState({
     jobs: "",
     applications: "",
@@ -40,10 +44,11 @@ export function AppProvider({ children }) {
 
   const setLoadingFor = (key, value) =>
     setLoading((prev) => ({ ...prev, [key]: value }));
+
   const setErrorFor = (key, value) =>
     setError((prev) => ({ ...prev, [key]: value }));
 
-  // Keep the saved user updated (needed when the profile is edited)
+  // Keep the saved user updated
   useEffect(() => {
     if (user) auth.updateCurrentUser(user);
   }, [user]);
@@ -53,6 +58,7 @@ export function AppProvider({ children }) {
     try {
       setLoadingFor("jobs", true);
       setErrorFor("jobs", "");
+
       setJobs(await getJobs());
     } catch (err) {
       setErrorFor("jobs", messageOf(err));
@@ -65,13 +71,17 @@ export function AppProvider({ children }) {
   const fetchApplications = useCallback(
     async (userId) => {
       const id = userId || user?.id;
+
       if (!id) return;
+
       try {
         setLoadingFor("applications", true);
         setErrorFor("applications", "");
+
         setApplications(await getApplications(id));
       } catch (err) {
         setErrorFor("applications", messageOf(err));
+        throw err;
       } finally {
         setLoadingFor("applications", false);
       }
@@ -79,8 +89,7 @@ export function AppProvider({ children }) {
     [user?.id]
   );
 
-  // Mutations update state ONLY after the server confirms.
-  // They rethrow, so pages can show Saving… / error / success UI.
+  // ---- Add Application --------------------------------------------------
   const addApplication = useCallback(
     async (data) => {
       const payload = {
@@ -89,32 +98,42 @@ export function AppProvider({ children }) {
         userId: data.userId ?? user?.id,
         jobId: data.jobId ?? null,
       };
+
       const created = await createApplication(payload);
+
       setApplications((prev) => [...prev, created]);
+
       return created;
     },
     [user?.id]
   );
 
+  // ---- Update Application ----------------------------------------------
   const updateApplication = useCallback(async (id, data) => {
     const updated = await patchApplication(id, data);
+
     setApplications((prev) =>
       prev.map((app) => (app.id === id ? updated : app))
     );
+
     return updated;
   }, []);
 
+  // ---- Delete Application ----------------------------------------------
   const deleteApplication = useCallback(async (id) => {
     await removeApplication(id);
-    setApplications((prev) => prev.filter((app) => app.id !== id));
+
+    setApplications((prev) =>
+      prev.filter((app) => app.id !== id)
+    );
   }, []);
 
-  // ---- Profile (still stored by auth.js; no API needed) ----------------
+  // ---- Profile ----------------------------------------------------------
   const updateProfile = useCallback(async (data) => {
     setUser((prev) => ({ ...prev, ...data }));
   }, []);
 
-  // ---- Auth (unchanged behaviour) ---------------------------------------
+  // ---- Auth -------------------------------------------------------------
   async function login(data) {
     const loggedInUser = await auth.login(data);
     setUser(loggedInUser);
@@ -131,7 +150,7 @@ export function AppProvider({ children }) {
     setApplications([]);
   }
 
-  // ---- Tracker helpers (used by Job Board / Job Details) ----------------
+  // ---- Tracker helpers --------------------------------------------------
   const isJobTracked = useCallback(
     (jobId) => applications.some((app) => app.jobId === jobId),
     [applications]
@@ -139,7 +158,9 @@ export function AppProvider({ children }) {
 
   const toggleTrackedJob = useCallback(
     async (job) => {
-      const existing = applications.find((app) => app.jobId === job.id);
+      const existing = applications.find(
+        (app) => app.jobId === job.id
+      );
 
       if (existing) {
         await deleteApplication(existing.id);
@@ -173,9 +194,12 @@ export function AppProvider({ children }) {
   }, [fetchJobs]);
 
   useEffect(() => {
-    if (user?.id) fetchApplications(user.id);
+    if (user?.id) {
+      fetchApplications(user.id).catch(() => {});
+    }
   }, [user?.id, fetchApplications]);
 
+  // ---- Context value ----------------------------------------------------
   const value = useMemo(
     () => ({
       user,
@@ -217,10 +241,14 @@ export function AppProvider({ children }) {
     ]
   );
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      {children}
+    </AppContext.Provider>
+  );
 }
 
-// Custom Hook
+// ---- Custom Hook --------------------------------------------------------
 export function useAppContext() {
   const context = useContext(AppContext);
 
