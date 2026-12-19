@@ -19,3 +19,9 @@ cd frontend
 npm install
 
 npm run dev
+
+,,,,,,,,,,,,,,
+
+Terminal 1: npm run api
+
+Terminal 2: npm run dev
