@@ -1,14 +1,80 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Button from "../components/Button";
 import { useAppContext } from "../context/AppContext";
-import jobsData from "../data/jobs.json";
+import { apiRequest } from "../services/api";
 
 export default function JobDetails() {
   const { id } = useParams();
-  const job = jobsData.find((item) => item.id === id);
   const { isJobTracked, toggleTrackedJob } = useAppContext();
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-  if (!job) {
+  useEffect(() => {
+    let active = true;
+    setJob(null);
+    setLoading(true);
+    setError("");
+    setNotFound(false);
+    setSaveError("");
+
+    async function loadJob() {
+      try {
+        const result = await apiRequest(`/jobs/${encodeURIComponent(id)}`);
+        if (active) setJob(result);
+      } catch (err) {
+        if (!active) return;
+        if (err.status === 404) setNotFound(true);
+        else setError("Couldn't load this job. Please try again.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadJob();
+    return () => { active = false; };
+  }, [id, retry]);
+
+  async function handleToggleTracked() {
+    if (saving || !job) return;
+    setSaving(true);
+    setSaveError("");
+    try {
+      await toggleTrackedJob(job);
+    } catch {
+      setSaveError("Couldn't update your tracker. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-slate-50 px-4 py-16">
+        <p role="status" className="mx-auto max-w-3xl text-slate-600">Loading job…</p>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="min-h-screen bg-slate-50 px-4 py-16">
+        <div role="alert" className="mx-auto max-w-3xl rounded-2xl bg-white p-8">
+          <p className="text-red-700">{error}</p>
+          <Button className="mt-4" onClick={() => setRetry((value) => value + 1)}>
+            Try again
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  if (notFound || !job) {
     return (
       <main className="min-h-screen bg-slate-50 px-4 py-16">
         <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
@@ -115,7 +181,7 @@ export default function JobDetails() {
                 Key Responsibilities
               </h3>
               <ul className="mt-3 list-disc space-y-2 pl-5 leading-6 text-slate-600">
-                {job.responsibilities.map((item) => (
+                {(job.responsibilities || []).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
@@ -133,7 +199,7 @@ export default function JobDetails() {
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {job.skills.map((skill) => (
+                {(job.skills || []).map((skill) => (
                   <span
                     className="rounded-full bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700"
                     key={skill}
@@ -147,7 +213,7 @@ export default function JobDetails() {
                 Qualifications
               </h3>
               <ul className="mt-3 list-disc space-y-2 pl-5 leading-6 text-slate-600">
-                {job.qualifications.map((item) => (
+                {(job.qualifications || []).map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
@@ -241,10 +307,12 @@ export default function JobDetails() {
                 fullWidth
                 className="mt-5 text-indigo-700"
                 aria-pressed={isJobTracked(job.id)}
-                onClick={() => toggleTrackedJob(job)}
+                disabled={saving}
+                onClick={handleToggleTracked}
               >
-                {isJobTracked(job.id) ? "Remove from Tracker" : "Add to Tracker"}
+                {saving ? "Updating…" : isJobTracked(job.id) ? "Remove from Tracker" : "Add to Tracker"}
               </Button>
+              {saveError && <p role="alert" className="mt-3 text-sm">{saveError}</p>}
             </section>
           </aside>
         </div>
