@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/AppContext";
@@ -33,7 +34,6 @@ const notificationOptions = [
   { key: "applicationUpdates", label: "Application status updates" },
   { key: "weeklySummary", label: "Weekly career summary" }
 ];
-
 
 function ProfileField({
   name,
@@ -75,7 +75,17 @@ function ProfileField({
 
 function Profile() {
 
-  const { user, setUser, logout } = useAppContext();
+  // Phase 4: Get profile API functions and states
+  const {
+    user,
+    logout,
+    updateProfile,
+    fetchProfile,
+    loading,
+    error,
+    profileReady
+  } = useAppContext();
+
   const navigate = useNavigate();
 
   return (
@@ -85,17 +95,8 @@ function Profile() {
 
       <main className="flex-1 min-w-0 p-5 lg:p-8">
 
-        {user ? (
-          <ProfileContent
-            key={user.email}
-            user={user}
-            setUser={setUser}
-            onLogout={() => {
-              logout();
-              navigate("/login", { replace: true });
-            }}
-          />
-        ) : (
+        {!user ? (
+
           <section className={`${cardClass} text-center`}>
 
             <h1 className="text-2xl font-semibold mb-3">
@@ -111,6 +112,72 @@ function Profile() {
             </Link>
 
           </section>
+
+        ) : loading.profile ? (
+
+          /* Phase 4: Profile loading state */
+
+          <section
+            role="status"
+            className={`${cardClass} text-center`}
+          >
+
+            <div className="animate-spin rounded-full h-8 w-8 border-4 border-indigo-100 border-t-indigo-600 mx-auto mb-4" />
+
+            <p className="text-slate-600">
+              Loading your profile...
+            </p>
+
+          </section>
+
+        ) : error.profile ? (
+
+          /* Phase 4: Profile error state and retry */
+
+          <section
+            role="alert"
+            className={`${cardClass} text-center`}
+          >
+
+            <p className="text-red-600 font-semibold">
+              Unable to load your profile.
+            </p>
+
+            <p className="text-sm text-slate-500 mt-2 mb-5">
+              {error.profile}
+            </p>
+
+            <button
+              type="button"
+              onClick={fetchProfile}
+              className={buttonClass}
+            >
+              Try Again
+            </button>
+
+          </section>
+
+        ) : !profileReady ? (
+
+          <section
+            role="status"
+            className={`${cardClass} text-center`}
+          >
+            Loading your profile...
+          </section>
+
+        ) : (
+
+          <ProfileContent
+            key={user.id}
+            user={user}
+            updateProfile={updateProfile}
+            onLogout={() => {
+              logout();
+              navigate("/login", { replace: true });
+            }}
+          />
+
         )}
 
       </main>
@@ -119,14 +186,16 @@ function Profile() {
   );
 }
 
-function ProfileContent({ user, setUser, onLogout }) {
-
+function ProfileContent({ user, updateProfile, onLogout }) {
 
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
   const [resume, setResume] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  // Phase 4: Track profile saving state
+  const [saving, setSaving] = useState(false);
 
   const skills = Array.isArray(user.skills)
     ? user.skills
@@ -140,7 +209,6 @@ function ProfileContent({ user, setUser, onLogout }) {
     ...user.notifications
   };
 
-
   const initials = (user.name || "Job Seeker")
     .trim()
     .split(/\s+/)
@@ -149,8 +217,9 @@ function ProfileContent({ user, setUser, onLogout }) {
     .join("")
     .toUpperCase();
 
-
   function handleEdit() {
+
+    if (saving) return;
 
     const initialData = {};
 
@@ -169,7 +238,6 @@ function ProfileContent({ user, setUser, onLogout }) {
     setIsEditing(true);
   }
 
-
   function handleChange(event) {
 
     const { name, value } = event.target;
@@ -182,10 +250,12 @@ function ProfileContent({ user, setUser, onLogout }) {
     setError("");
   }
 
-
-  function handleSave(event) {
+  // Phase 4: Save edited profile using PATCH
+  async function handleSave(event) {
 
     event.preventDefault();
+
+    if (saving) return;
 
     if (!formData.name.trim()) {
       setError("Full name is required.");
@@ -194,6 +264,7 @@ function ProfileContent({ user, setUser, onLogout }) {
 
     if (formData.linkedin.trim()) {
       try {
+
         const url = new URL(formData.linkedin);
 
         const validDomain =
@@ -219,25 +290,42 @@ function ProfileContent({ user, setUser, onLogout }) {
       )
     ];
 
-    setUser((previous) => ({
-      ...previous,
-      ...formData,
-      name: formData.name.trim(),
-      skills: updatedSkills
-    }));
+    // Phase 4: Handle API success and failure
+    try {
 
-    setIsEditing(false);
-    setError("");
-    setMessage("Profile updated successfully.");
+      setSaving(true);
+      setError("");
+      setMessage("");
+
+      await updateProfile({
+        ...formData,
+        name: formData.name.trim(),
+        linkedin: formData.linkedin.trim(),
+        skills: updatedSkills
+      });
+
+      setIsEditing(false);
+      setMessage("Profile updated successfully.");
+
+    } catch (err) {
+
+      setError(err.message || "Failed to update profile.");
+
+    } finally {
+
+      setSaving(false);
+
+    }
   }
 
-
   function handleCancel() {
+
+    if (saving) return;
+
     setIsEditing(false);
     setError("");
     setMessage("");
   }
-
 
   function handleResumeUpload(event) {
 
@@ -258,27 +346,47 @@ function ProfileContent({ user, setUser, onLogout }) {
     event.target.value = "";
   }
 
-
   function handleRemoveResume() {
+
     setResume(null);
     setMessage("Resume removed.");
   }
 
+  // Phase 4: Save notification preferences using PATCH
+  async function toggleNotification(key) {
 
-  function toggleNotification(key) {
+    if (saving) return;
 
-    setUser((previous) => ({
-      ...previous,
-      notifications: {
-        ...notifications,
-        [key]: !notifications[key]
-      }
-    }));
+    try {
 
-    setMessage("Notification preferences updated.");
+      setSaving(true);
+      setError("");
+      setMessage("");
+
+      await updateProfile({
+        notifications: {
+          ...notifications,
+          [key]: !notifications[key]
+        }
+      });
+
+      setMessage("Notification preferences updated.");
+
+    } catch (err) {
+
+      setError(
+        err.message || "Failed to update notification preferences."
+      );
+
+    } finally {
+
+      setSaving(false);
+
+    }
   }
 
   function getFieldValue(name) {
+
     return isEditing
       ? formData[name] || ""
       : user[name] || "";
@@ -305,8 +413,18 @@ function ProfileContent({ user, setUser, onLogout }) {
 
       </section>
 
-
       {/* Feedback Messages */}
+
+      {/* Phase 4: Saving feedback */}
+
+      {saving && (
+        <div
+          role="status"
+          className="mb-5 rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-700"
+        >
+          Saving your changes...
+        </div>
+      )}
 
       {message && (
         <div
@@ -325,7 +443,6 @@ function ProfileContent({ user, setUser, onLogout }) {
           {error}
         </div>
       )}
-
 
       {/* Profile Header */}
 
@@ -366,7 +483,11 @@ function ProfileContent({ user, setUser, onLogout }) {
           </div>
 
           {!isEditing && (
-            <Button size="sm" onClick={handleEdit}>
+            <Button
+              size="sm"
+              onClick={handleEdit}
+              disabled={saving}
+            >
               Edit Profile
             </Button>
           )}
@@ -375,169 +496,27 @@ function ProfileContent({ user, setUser, onLogout }) {
 
       </section>
 
-
       <form onSubmit={handleSave}>
 
-        {/* Personal Information */}
+        {/* Phase 4: Disable form fields during saving */}
 
-        <section className={`${cardClass} mb-5`}>
+        <fieldset disabled={saving} className="min-w-0">
 
-          <h2 className="font-semibold">
-            Personal Information
-          </h2>
+          {/* Personal Information */}
 
-          <p className="text-xs text-slate-500 mt-1 mb-5">
-            Your contact and account details
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-            {personalFields.map((field) => (
-              <ProfileField
-                key={field.name}
-                {...field}
-                value={getFieldValue(field.name)}
-                editing={isEditing}
-                onChange={handleChange}
-              />
-            ))}
-
-            <div className="bg-slate-50 border border-slate-100 rounded-lg p-4">
-
-              <p className="text-xs text-slate-600">
-                Email Address
-              </p>
-
-              <p className="text-sm font-medium mt-2 break-all">
-                {user.email}
-              </p>
-
-            </div>
-
-          </div>
-
-        </section>
-
-
-        {/* Career Documents & Links */}
-
-        <section className={`${cardClass} mb-5`}>
-
-          <h2 className="font-semibold">
-            Career Documents & Links
-          </h2>
-
-          <p className="text-xs text-slate-500 mt-1 mb-6">
-            Keep your resume and professional profile up to date
-          </p>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-            {/* CV */}
-
-            <div>
-
-              <h3 className="text-sm font-semibold mb-3">
-                CV / Resume
-              </h3>
-
-              <div className="border border-slate-200 rounded-lg p-4 flex items-center justify-between gap-3">
-
-                <div className="flex items-center gap-3 min-w-0">
-
-                  <div className="w-10 h-10 shrink-0 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center font-bold text-xs">
-                    PDF
-                  </div>
-
-                  <div className="min-w-0">
-
-                    <p className="text-sm font-medium break-all">
-                      {resume ? resume.name : "No resume selected"}
-                    </p>
-
-                    <p className="text-xs text-slate-500">
-                      Local PDF selection
-                    </p>
-
-                  </div>
-
-                </div>
-
-                {resume && (
-                  <button
-                    type="button"
-                    onClick={handleRemoveResume}
-                    className="text-rose-600 text-xs font-semibold"
-                  >
-                    Remove
-                  </button>
-                )}
-
-              </div>
-
-              <label
-                htmlFor="resume-upload"
-                className="block text-xs text-slate-600 mt-3 mb-2"
-              >
-                {resume ? "Replace CV" : "Upload CV"}
-              </label>
-
-              <input
-                id="resume-upload"
-                type="file"
-                accept=".pdf,application/pdf"
-                onChange={handleResumeUpload}
-                className="w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-indigo-700"
-              />
-
-              <p className="text-xs text-slate-500 mt-2">
-                Files are selected locally and are not uploaded to a server.
-              </p>
-
-            </div>
-
-
-            {/* LinkedIn */}
-
-            <div>
-
-              <h3 className="text-sm font-semibold mb-3">
-                LinkedIn Profile
-              </h3>
-
-              <ProfileField
-                name="linkedin"
-                label="LinkedIn URL"
-                type="url"
-                value={getFieldValue("linkedin")}
-                editing={isEditing}
-                onChange={handleChange}
-              />
-
-            </div>
-
-          </div>
-
-        </section>
-
-
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-
-          {/* Career Preferences */}
-
-          <article className={cardClass}>
+          <section className={`${cardClass} mb-5`}>
 
             <h2 className="font-semibold">
-              Career Preferences
+              Personal Information
             </h2>
 
             <p className="text-xs text-slate-500 mt-1 mb-5">
-              Help us personalize job recommendations
+              Your contact and account details
             </p>
 
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-              {careerFields.map((field) => (
+              {personalFields.map((field) => (
                 <ProfileField
                   key={field.name}
                   {...field}
@@ -547,99 +526,253 @@ function ProfileContent({ user, setUser, onLogout }) {
                 />
               ))}
 
-            </div>
+              <div className="bg-slate-50 border border-slate-100 rounded-lg p-4">
 
-          </article>
+                <p className="text-xs text-slate-600">
+                  Email Address
+                </p>
 
-
-          {/* Skills */}
-
-          <article className={cardClass}>
-
-            <h2 className="font-semibold">
-              Skills
-            </h2>
-
-            <p className="text-xs text-slate-500 mt-1 mb-5">
-              Technologies in your professional toolkit
-            </p>
-
-            {isEditing ? (
-
-              <div>
-
-                <label
-                  htmlFor="skills"
-                  className="block text-sm font-medium mb-2"
-                >
-                  Your Skills
-                </label>
-
-                <textarea
-                  id="skills"
-                  name="skills"
-                  value={formData.skills}
-                  onChange={handleChange}
-                  placeholder="HTML, CSS, JavaScript, React"
-                  rows={4}
-                  className={inputClass}
-                />
-
-                <p className="text-xs text-slate-500 mt-2">
-                  Separate each skill with a comma.
+                <p className="text-sm font-medium mt-2 break-all">
+                  {user.email}
                 </p>
 
               </div>
 
-            ) : (
+            </div>
 
-              <div className="flex flex-wrap gap-2">
+          </section>
 
-                {skills.length > 0 ? (
+          {/* Career Documents & Links */}
 
-                  skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-3 py-1.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-lg text-xs"
+          <section className={`${cardClass} mb-5`}>
+
+            <h2 className="font-semibold">
+              Career Documents & Links
+            </h2>
+
+            <p className="text-xs text-slate-500 mt-1 mb-6">
+              Keep your resume and professional profile up to date
+            </p>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+              {/* CV */}
+
+              <div>
+
+                <h3 className="text-sm font-semibold mb-3">
+                  CV / Resume
+                </h3>
+
+                <div className="border border-slate-200 rounded-lg p-4 flex items-center justify-between gap-3">
+
+                  <div className="flex items-center gap-3 min-w-0">
+
+                    <div className="w-10 h-10 shrink-0 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center font-bold text-xs">
+                      PDF
+                    </div>
+
+                    <div className="min-w-0">
+
+                      <p className="text-sm font-medium break-all">
+                        {resume ? resume.name : "No resume selected"}
+                      </p>
+
+                      <p className="text-xs text-slate-500">
+                        Local PDF selection
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                  {resume && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveResume}
+                      className="text-rose-600 text-xs font-semibold"
                     >
-                      {skill}
-                    </span>
-                  ))
+                      Remove
+                    </button>
+                  )}
 
-                ) : (
+                </div>
 
-                  <p className="text-sm text-slate-500">
-                    No skills added yet.
-                  </p>
+                <label
+                  htmlFor="resume-upload"
+                  className="block text-xs text-slate-600 mt-3 mb-2"
+                >
+                  {resume ? "Replace CV" : "Upload CV"}
+                </label>
 
-                )}
+                <input
+                  id="resume-upload"
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  onChange={handleResumeUpload}
+                  className="w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-indigo-700"
+                />
+
+                <p className="text-xs text-slate-500 mt-2">
+                  Files are selected locally and are not uploaded to a server.
+                </p>
 
               </div>
 
-            )}
+              {/* LinkedIn */}
 
-          </article>
+              <div>
 
-        </section>
+                <h3 className="text-sm font-semibold mb-3">
+                  LinkedIn Profile
+                </h3>
 
+                <ProfileField
+                  name="linkedin"
+                  label="LinkedIn URL"
+                  type="url"
+                  value={getFieldValue("linkedin")}
+                  editing={isEditing}
+                  onChange={handleChange}
+                />
 
-        {/* Save and Cancel Buttons */}
+              </div>
 
-        {isEditing && (
-          <div className="flex flex-wrap justify-end gap-3 mb-5">
-            <Button variant="secondary" size="sm" onClick={handleCancel}>
+            </div>
+
+          </section>
+
+          <section className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+
+            {/* Career Preferences */}
+
+            <article className={cardClass}>
+
+              <h2 className="font-semibold">
+                Career Preferences
+              </h2>
+
+              <p className="text-xs text-slate-500 mt-1 mb-5">
+                Help us personalize job recommendations
+              </p>
+
+              <div className="space-y-3">
+
+                {careerFields.map((field) => (
+                  <ProfileField
+                    key={field.name}
+                    {...field}
+                    value={getFieldValue(field.name)}
+                    editing={isEditing}
+                    onChange={handleChange}
+                  />
+                ))}
+
+              </div>
+
+            </article>
+
+            {/* Skills */}
+
+            <article className={cardClass}>
+
+              <h2 className="font-semibold">
+                Skills
+              </h2>
+
+              <p className="text-xs text-slate-500 mt-1 mb-5">
+                Technologies in your professional toolkit
+              </p>
+
+              {isEditing ? (
+
+                <div>
+
+                  <label
+                    htmlFor="skills"
+                    className="block text-sm font-medium mb-2"
+                  >
+                    Your Skills
+                  </label>
+
+                  <textarea
+                    id="skills"
+                    name="skills"
+                    value={formData.skills}
+                    onChange={handleChange}
+                    placeholder="HTML, CSS, JavaScript, React"
+                    rows={4}
+                    className={inputClass}
+                  />
+
+                  <p className="text-xs text-slate-500 mt-2">
+                    Separate each skill with a comma.
+                  </p>
+
+                </div>
+
+              ) : (
+
+                <div className="flex flex-wrap gap-2">
+
+                  {skills.length > 0 ? (
+
+                    skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-3 py-1.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-lg text-xs"
+                      >
+                        {skill}
+                      </span>
+                    ))
+
+                  ) : (
+
+                    <p className="text-sm text-slate-500">
+                      No skills added yet.
+                    </p>
+
+                  )}
+
+                </div>
+
+              )}
+
+            </article>
+
+          </section>
+
+          {/* Save and Cancel Buttons */}
+
+          {/* Phase 4: Disable buttons and show saving text */}
+
+          {isEditing && (
+            <div className="flex flex-wrap justify-end gap-3 mb-5">
+
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={handleCancel}
+                disabled={saving}
+              >
                 Cancel
-            </Button>
+              </Button>
 
-            <Button type="submit" size="sm">
-              Save Changes
-            </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={saving}
+              >
+                {saving ? "Saving..." : "Save Changes"}
+              </Button>
 
-          </div>
-        )}
+            </div>
+          )}
+
+        </fieldset>
 
       </form>
-
 
       {/* Notifications */}
 
@@ -672,7 +805,8 @@ function ProfileContent({ user, setUser, onLogout }) {
                 aria-checked={notifications[option.key]}
                 aria-label={option.label}
                 onClick={() => toggleNotification(option.key)}
-                className={`relative w-11 h-6 shrink-0 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                disabled={saving}
+                className={`relative w-11 h-6 shrink-0 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 ${
                   notifications[option.key]
                     ? "bg-indigo-600"
                     : "bg-slate-300"
@@ -697,7 +831,6 @@ function ProfileContent({ user, setUser, onLogout }) {
 
       </section>
 
-
       {/* Account Settings */}
 
       <section className={cardClass}>
@@ -716,9 +849,14 @@ function ProfileContent({ user, setUser, onLogout }) {
 
           </div>
 
-            <Button variant="danger" size="sm" onClick={onLogout}>
-              Sign Out
-            </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={onLogout}
+            disabled={saving}
+          >
+            Sign Out
+          </Button>
 
         </div>
 
