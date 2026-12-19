@@ -146,13 +146,21 @@ export function getCurrentUser() {
 export function isAuthenticated() {
     return Boolean(getCurrentUser());
 }
+export function updateCurrentUser(user) {
+    if (getSessionItem(STORAGE_KEYS.USER)) {
+        setSessionItem(STORAGE_KEYS.USER, user);
+    } else {
+        setItem(STORAGE_KEYS.USER, user);
+    }
+}
 
 const auth = {
     register,
     login,
     logout,
     getCurrentUser,
-    isAuthenticated
+    isAuthenticated,
+    updateCurrentUser
 };
 
 export default auth;

@@ -2,13 +2,19 @@ export default function Button({
     children,
     type = "button",
     variant = "primary",
+    size = "md",
     fullWidth = false,
     className = "",
     disabled = false,
     ...props
 }) {
     const baseStyle =
-        "inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-semibold transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+
+    const sizes = {
+        sm: "px-4 py-2 text-sm",
+        md: "px-6 py-3.5"
+    };
 
     const variants = {
         primary:
@@ -23,7 +29,7 @@ export default function Button({
         <button
             type={type}
             disabled={disabled}
-            className={`${baseStyle} ${variants[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+            className={`${baseStyle} ${sizes[size]} ${variants[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
             {...props}
         >
             {children}

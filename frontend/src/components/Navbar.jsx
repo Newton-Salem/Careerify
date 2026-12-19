@@ -1,8 +1,10 @@
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import Button from "./Button";
+import { useAppContext } from "../context/AppContext";
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const { user, logout } = useAppContext();
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -11,6 +13,11 @@ export default function Navbar() {
     { name: "Application Pipeline", path: "/application-pipeline" },
     { name: "Profile", path: "/profile" },
   ];
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
 
   return (
     <header className="border-b border-slate-200 bg-white">
@@ -36,20 +43,38 @@ export default function Navbar() {
           {/* Authentication Buttons */}
           <div className="flex items-center gap-2">
 
-            <Button
-              variant="secondary"
-              className="px-3 py-2"
-              onClick={() => navigate("/login")}
-            >
-              Log in
-            </Button>
+            {user ? (
+              <>
+                <span className="hidden text-sm font-medium text-slate-700 sm:block">
+                  {user.name}
+                </span>
 
-            <Button
-              className="px-4 py-2"
-              onClick={() => navigate("/register")}
-            >
-              Sign up
-            </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleLogout}
+                >
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => navigate("/login")}
+                >
+                  Log in
+                </Button>
+
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/register")}
+                >
+                  Sign up
+                </Button>
+              </>
+            )}
 
           </div>
 

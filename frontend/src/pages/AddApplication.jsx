@@ -36,11 +36,12 @@ const employmentTypes = [
 ];
 
 const statuses = [
-    { value: "saved", label: "Saved" },
-    { value: "applied", label: "Applied" },
-    { value: "interviewing", label: "Interviewing" },
-    { value: "offered", label: "Offered" },
-    { value: "closed", label: "Closed" }
+    { value: "Saved", label: "Saved" },
+    { value: "Applied", label: "Applied" },
+    { value: "Interviewing", label: "Interviewing" },
+    { value: "Offered", label: "Offered" },
+    { value: "Rejected", label: "Rejected" },
+    { value: "Closed", label: "Closed" }
 ];
 
 export default function AddApplication() {
@@ -72,7 +73,7 @@ export default function AddApplication() {
                 </p>
 
                 <Link
-                    to="/applications"
+                    to="/application-pipeline"
                     className="mt-5 inline-block font-semibold text-indigo-600"
                 >
                     Back to pipeline
@@ -162,7 +163,7 @@ function ApplicationForm({
                 await addApplication(applicationData);
             }
 
-            navigate("/applications");
+            navigate("/application-pipeline");
         } catch (error) {
             setServerError(
                 error.message || "Unable to save application."
@@ -178,7 +179,7 @@ function ApplicationForm({
                 <div className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16 lg:px-8">
 
                     <Link
-                        to="/applications"
+                        to="/application-pipeline"
                         className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
                     >
                         <span aria-hidden="true">←</span>
@@ -376,7 +377,7 @@ function ApplicationForm({
                             <Button
                                 variant="secondary"
                                 onClick={() =>
-                                    navigate("/applications")
+                                    navigate("/application-pipeline")
                                 }
                                 disabled={loading}
                             >
