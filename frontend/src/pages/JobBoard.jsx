@@ -5,7 +5,6 @@ import Button from "../components/Button";
 import InputField from "../components/InputField";
 import SelectField from "../components/SelectField";
 import { useAppContext } from "../context/AppContext";
-import jobsData from "../data/jobs.json";
 
 const workModes = ["Remote", "Hybrid", "On-site"];
 const jobTypes = ["Internship", "Full-time", "Part-time", "Contract"];
@@ -27,23 +26,19 @@ const sortOptions = [
   { value: "title", label: "Job title" },
 ];
 
-const jobs = jobsData.map((job, index) => ({
-  ...job,
-  colorClass: [
-    "bg-indigo-100 text-indigo-700",
-    "bg-blue-100 text-blue-700",
-    "bg-violet-100 text-violet-700",
-  ][index % 3],
-  badgeClass: [
-    "bg-indigo-50 text-indigo-700",
-    "bg-blue-50 text-blue-700",
-    "bg-violet-50 text-violet-700",
-  ][index % 3],
-}));
-
 export default function JobBoard() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isJobTracked, toggleTrackedJob } = useAppContext();
+  const {
+    jobs: apiJobs,
+    loading,
+    error,
+    fetchJobs,
+    isJobTracked,
+    toggleTrackedJob,
+  } = useAppContext();
+
+  const [pendingJobIds, setPendingJobIds] = useState([]);
+  const [saveError, setSaveError] = useState("");
 
   const [keyword, setKeyword] = useState(searchParams.get("q") || "");
   const [location, setLocation] = useState(searchParams.get("location") || "");
@@ -52,6 +47,33 @@ export default function JobBoard() {
   const [experience, setExperience] = useState("");
   const [salary, setSalary] = useState("");
   const [sortBy, setSortBy] = useState("");
+
+  const jobs = useMemo(() => apiJobs.map((job, index) => ({
+    ...job,
+    colorClass: [
+      "bg-indigo-100 text-indigo-700",
+      "bg-blue-100 text-blue-700",
+      "bg-violet-100 text-violet-700",
+    ][index % 3],
+    badgeClass: [
+      "bg-indigo-50 text-indigo-700",
+      "bg-blue-50 text-blue-700",
+      "bg-violet-50 text-violet-700",
+    ][index % 3],
+  })), [apiJobs]);
+
+  async function handleToggleSave(job) {
+    if (pendingJobIds.includes(job.id)) return;
+    setSaveError("");
+    setPendingJobIds((ids) => [...ids, job.id]);
+    try {
+      await toggleTrackedJob(job);
+    } catch {
+      setSaveError("Couldn't update your tracker. Please try again.");
+    } finally {
+      setPendingJobIds((ids) => ids.filter((id) => id !== job.id));
+    }
+  }
 
   const filteredJobs = useMemo(() => {
     const query = keyword.trim().toLowerCase();
@@ -63,7 +85,7 @@ export default function JobBoard() {
         job.company,
         job.summary,
         job.description,
-        ...job.skills,
+        ...(job.skills || []),
       ]
         .join(" ")
         .toLowerCase();
@@ -105,6 +127,7 @@ export default function JobBoard() {
 
     return matches;
   }, [
+    jobs,
     keyword,
     location,
     selectedModes,
@@ -288,14 +311,29 @@ export default function JobBoard() {
               </div>
             </div>
 
-            {filteredJobs.length > 0 ? (
+            {saveError && <p role="alert" className="mb-4 text-sm text-red-700">{saveError}</p>}
+
+            {loading.jobs ? (
+              <p role="status" className="rounded-2xl bg-white p-6 text-slate-600 shadow-sm">
+                Loading jobs…
+              </p>
+            ) : error.jobs ? (
+              <div role="alert" className="rounded-2xl bg-white p-6 shadow-sm">
+                <p className="text-red-700">Couldn't load jobs. Please try again.</p>
+                <div className="mt-4">
+                  <Button onClick={fetchJobs}>Try again</Button>
+                </div>
+              </div>
+            ) : filteredJobs.length > 0 ? (
               <div className="space-y-4">
                 {filteredJobs.map((job) => (
                   <JobCard
                     key={job.id}
                     job={job}
                     isSaved={isJobTracked(job.id)}
-                    onToggleSave={() => toggleTrackedJob(job)}
+                    onToggleSave={() => {
+                      if (!pendingJobIds.includes(job.id)) handleToggleSave(job);
+                    }}
                   />
                 ))}
               </div>
