@@ -110,21 +110,63 @@
   ],
   "applications": [
     {
-      "jobId": "frontend-intern",
-      "jobTitle": "Frontend Developer Intern",
-      "company": "TechNova",
+      "jobId": "backend-developer",
+      "jobTitle": "Junior Backend Developer",
+      "company": "CodeBridge",
       "location": "Cairo, Egypt",
-      "employmentType": "internship",
-      "salary": "EGP 8,000–12,000 / month",
+      "employmentType": "full-time",
+      "salary": "EGP 12,000–18,000 / month",
       "jobUrl": "",
-      "status": "Saved",
+      "status": "Interviewing",
       "appliedDate": "",
       "contactEmail": "",
       "followUpDate": "",
       "notes": "",
-      "id": "app-1797630074478",
-      "userId": "46049856-31e5-4f89-b76d-7f9eec85af41"
+      "id": "app-1797789934063"
     }
   ],
-  "users": []
+  "users": [
+    {
+      "id": "f53f9cd1-9d9e-4fad-8656-550980f4fa42",
+      "name": "Mohamed Salem",
+      "email": "mohamed1231@gmail.com",
+      "createdAt": "2026-12-20T17:33:15.601Z",
+      "location": "",
+      "phone": "",
+      "desiredRole": "",
+      "experienceLevel": "",
+      "preferredWorkType": "",
+      "preferredLocation": "",
+      "expectedSalary": "",
+      "linkedin": "",
+      "skills": [],
+      "notifications": {
+        "jobRecommendations": true,
+        "interviewReminders": true,
+        "applicationUpdates": true,
+        "weeklySummary": false
+      }
+    },
+    {
+      "id": "d6cf7b54-16f5-4e1d-9a77-316e7e444feb",
+      "name": "mohamed",
+      "email": "momo@gmail.com",
+      "createdAt": "2026-12-20T18:06:42.196Z",
+      "location": "",
+      "phone": "",
+      "desiredRole": "",
+      "experienceLevel": "",
+      "preferredWorkType": "",
+      "preferredLocation": "",
+      "expectedSalary": "",
+      "linkedin": "",
+      "skills": [],
+      "notifications": {
+        "jobRecommendations": true,
+        "interviewReminders": true,
+        "applicationUpdates": false,
+        "weeklySummary": false
+      }
+    }
+  ]
 }
