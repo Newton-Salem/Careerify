@@ -8,10 +8,15 @@ import ApplicationCard from "../components/ApplicationCard";
 import Button from "../components/Button";
 import InputField from "../components/InputField";
 import SelectField from "../components/SelectField";
+import { useToast } from "../context/ToastContext";
+import ConfirmModal from "../components/ConfirmModal";
+import Spinner from "../components/Spinner";
+import EmptyState from "../components/EmptyState";
 
 export default function ApplicationPipeline() {
   const navigate = useNavigate();
-
+  const toast = useToast();
+  const [toDelete, setToDelete] = useState(null);
   const {
     applications,
     updateApplication,
@@ -24,7 +29,6 @@ export default function ApplicationPipeline() {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
 
-  const [actionError, setActionError] = useState("");
   const [busyId, setBusyId] = useState(null);
 
   const isLoading = Boolean(loading?.applications);
@@ -43,42 +47,31 @@ export default function ApplicationPipeline() {
   const handleStatusChange = async (id, newStatus) => {
     try {
       setBusyId(id);
-      setActionError("");
-
-      await updateApplication(id, {
-        status: newStatus,
-      });
+      await updateApplication(id, { status: newStatus });
+      toast.success(`Status changed to ${newStatus}`);
     } catch (err) {
-      setActionError(
-        err.message || "Failed to update application."
-      );
+      toast.error(err.message || "Failed to update application.");
     } finally {
       setBusyId(null);
     }
   };
 
-  // Delete application
-  const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this application?"
-    );
+  // Opens the confirmation modal
+  const handleDelete = (id) => setToDelete(id);
 
-    if (!confirmed) return;
-
+  const confirmDelete = async () => {
+    const id = toDelete;
     try {
       setBusyId(id);
-      setActionError("");
-
       await deleteApplication(id);
+      toast.success("Application deleted");
     } catch (err) {
-      setActionError(
-        err.message || "Failed to delete application."
-      );
+      toast.error(err.message || "Failed to delete application.");
     } finally {
       setBusyId(null);
+      setToDelete(null);
     }
   };
-
   // Edit application
   const handleEdit = (id) => {
     navigate(`/add-application/${id}`);
@@ -161,16 +154,6 @@ export default function ApplicationPipeline() {
           </Button>
         </section>
 
-        {/* Action Error */}
-        {actionError && (
-          <div
-            role="alert"
-            className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-          >
-            {actionError}
-          </div>
-        )}
-
         {/* API Error */}
         {apiError && (
           <div
@@ -193,20 +176,7 @@ export default function ApplicationPipeline() {
         )}
 
         {/* Loading State */}
-        {isLoading && (
-          <div
-            role="status"
-            className="mb-5 rounded-xl border border-slate-200 bg-white p-8 text-center"
-          >
-            <p className="font-medium text-slate-700">
-              Loading applications...
-            </p>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Please wait while we fetch your data.
-            </p>
-          </div>
-        )}
+        {isLoading && <Spinner label="Loading applications..." />}
 
         {/* Summary Cards */}
         <section
@@ -336,33 +306,32 @@ export default function ApplicationPipeline() {
         )}
 
         {/* Empty State */}
-        {!isLoading &&
-          !apiError &&
-          filteredApplications.length === 0 && (
-            <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <h2 className="text-lg font-semibold text-slate-800">
-                {applications.length === 0
-                  ? "No Applications Yet"
-                  : "No Applications Found"}
-              </h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {applications.length === 0
-                  ? "Start tracking your job applications by adding your first application."
-                  : "Try changing your search or filter."}
-              </p>
-
-              {applications.length === 0 && (
-                <Button
-                  className="mt-5"
-                  onClick={() => navigate("/add-application")}
-                >
+        {!isLoading && !apiError && filteredApplications.length === 0 && (
+          <EmptyState
+            title={applications.length === 0 ? "No Applications Yet" : "No Applications Found"}
+            message={
+              applications.length === 0
+                ? "Start tracking your job applications by adding your first application."
+                : "Try changing your search or filter."
+            }
+            action={
+              applications.length === 0 && (
+                <Button onClick={() => navigate("/add-application")}>
                   Add Your First Application
                 </Button>
-              )}
-            </div>
-          )}
+              )
+            }
+          />
+        )}
       </div>
+      <ConfirmModal
+        open={toDelete !== null}
+        title="Delete application?"
+        message="This action cannot be undone."
+        busy={busyId === toDelete && toDelete !== null}
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
     </main>
   );
 }

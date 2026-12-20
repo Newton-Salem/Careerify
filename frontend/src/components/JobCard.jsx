@@ -60,7 +60,7 @@ function JobCard({ job, isSaved, isSaving = false, onToggleSave }) {
               <button
                 type="button"
                 aria-disabled={isSaving}
-                className={`h-9 w-28 rounded-lg border text-sm font-semibold transition transition ${isSaving ? "opacity-60 cursor-wait" : ""} ${isSaved
+                className={`h-9 w-28 rounded-lg border text-sm font-semibold transition ${isSaving ? "opacity-60 cursor-wait" : ""} ${isSaved
                   ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
                   : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
                 aria-pressed={isSaved}

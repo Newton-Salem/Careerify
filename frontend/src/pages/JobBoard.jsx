@@ -1,10 +1,13 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import JobCard from "../components/JobCard.jsx";
 import Button from "../components/Button";
 import InputField from "../components/InputField";
 import SelectField from "../components/SelectField";
 import { useAppContext } from "../context/AppContext";
+import { useToast } from "../context/ToastContext";
+import Spinner from "../components/Spinner";
+import EmptyState from "../components/EmptyState";
 
 const workModes = ["Remote", "Hybrid", "On-site"];
 const jobTypes = ["Internship", "Full-time", "Part-time", "Contract"];
@@ -36,9 +39,9 @@ export default function JobBoard() {
     isJobTracked,
     toggleTrackedJob,
   } = useAppContext();
+  const toast = useToast();
 
   const [pendingJobIds, setPendingJobIds] = useState([]);
-  const [saveError, setSaveError] = useState("");
   const pendingJobIdsRef = useRef(new Set());
 
   const [keyword, setKeyword] = useState(searchParams.get("q") || "");
@@ -63,22 +66,28 @@ export default function JobBoard() {
     ][index % 3],
   })), [apiJobs]);
 
+  const isTrackedRef = useRef(isJobTracked);
+  useEffect(() => {
+    isTrackedRef.current = isJobTracked;
+  }, [isJobTracked]);
+
   const handleToggleSave = useCallback(async (job) => {
     if (pendingJobIdsRef.current.has(job.id)) return;
 
     pendingJobIdsRef.current.add(job.id);
-    setSaveError("");
     setPendingJobIds((ids) => [...ids, job.id]);
 
     try {
+      const wasTracked = isTrackedRef.current(job.id);
       await toggleTrackedJob(job);
-   } catch {
-    setSaveError("Couldn't update your tracker. Please try again.");
-   } finally {
-     pendingJobIdsRef.current.delete(job.id);
-     setPendingJobIds((ids) => ids.filter((id) => id !== job.id));
-   }
-  }, [toggleTrackedJob]);
+      toast.success(wasTracked ? "Removed from tracker" : "Saved to tracker");
+    } catch (err) {
+      toast.error(err.message || "Couldn't update your tracker.");
+    } finally {
+      pendingJobIdsRef.current.delete(job.id);
+      setPendingJobIds((ids) => ids.filter((id) => id !== job.id));
+    }
+  }, [toggleTrackedJob, toast]);
 
   const filteredJobs = useMemo(() => {
     const query = keyword.trim().toLowerCase();
@@ -316,12 +325,8 @@ export default function JobBoard() {
               </div>
             </div>
 
-            {saveError && <p role="alert" className="mb-4 text-sm text-red-700">{saveError}</p>}
-
             {loading.jobs ? (
-              <p role="status" className="rounded-2xl bg-white p-6 text-slate-600 shadow-sm">
-                Loading jobs…
-              </p>
+              <Spinner label="Loading jobs..." />
             ) : error.jobs ? (
               <div role="alert" className="rounded-2xl bg-white p-6 shadow-sm">
                 <p className="text-red-700">Couldn't load jobs. Please try again.</p>
@@ -342,18 +347,11 @@ export default function JobBoard() {
                     ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
-                <h3 className="text-lg font-bold text-slate-900">
-                  No jobs found
-                </h3>
-                <p className="mt-2 text-slate-600">
-                  Try another keyword or clear a filter to see more
-                  opportunities.
-                </p>
-                <div className="mt-5 flex justify-center">
-                  <Button onClick={clearFilters}>Clear filters</Button>
-                </div>
-              </div>
+              <EmptyState
+              title="No jobs found"
+              message="Try another keyword or clear a filter to see more opportunities."
+              action={<Button onClick={clearFilters}>Clear filters</Button>}
+              />
             )}
           </div>
         </div>

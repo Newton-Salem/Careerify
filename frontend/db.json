@@ -110,6 +110,22 @@
   ],
   "applications": [
     {
+      "jobId": "frontend-intern",
+      "jobTitle": "Frontend Developer Intern",
+      "company": "TechNova",
+      "location": "Cairo, Egypt",
+      "employmentType": "internship",
+      "salary": "EGP 8,000–12,000 / month",
+      "jobUrl": "",
+      "status": "Interviewing",
+      "appliedDate": "",
+      "contactEmail": "",
+      "followUpDate": "",
+      "notes": "",
+      "id": "app-1797796098266",
+      "userId": "c3692ee5-8411-45ff-a0cb-af26330cb927"
+    },
+    {
       "jobId": "backend-developer",
       "jobTitle": "Junior Backend Developer",
       "company": "CodeBridge",
@@ -117,20 +133,37 @@
       "employmentType": "full-time",
       "salary": "EGP 12,000–18,000 / month",
       "jobUrl": "",
-      "status": "Interviewing",
+      "status": "Offered",
       "appliedDate": "",
       "contactEmail": "",
       "followUpDate": "",
       "notes": "",
-      "id": "app-1797789934063"
+      "id": "app-1797796099938",
+      "userId": "c3692ee5-8411-45ff-a0cb-af26330cb927"
+    },
+    {
+      "jobId": "frontend-intern",
+      "jobTitle": "Frontend Developer Intern",
+      "company": "TechNova",
+      "location": "Cairo, Egypt",
+      "employmentType": "internship",
+      "salary": "EGP 8,000–12,000 / month",
+      "jobUrl": "",
+      "status": "Saved",
+      "appliedDate": "",
+      "contactEmail": "",
+      "followUpDate": "",
+      "notes": "",
+      "id": "app-1797796643365",
+      "userId": "3e01fd1e-37b5-48fa-9e52-4b851d612954"
     }
   ],
   "users": [
     {
-      "id": "f53f9cd1-9d9e-4fad-8656-550980f4fa42",
-      "name": "Mohamed Salem",
-      "email": "mohamed1231@gmail.com",
-      "createdAt": "2026-12-20T17:33:15.601Z",
+      "id": "934169be-995c-4ecd-a582-4447a7ab4e5d",
+      "name": "mohamed",
+      "email": "momomomom@gmail.com",
+      "createdAt": "2026-12-20T19:42:09.775Z",
       "location": "",
       "phone": "",
       "desiredRole": "",
@@ -148,10 +181,10 @@
       }
     },
     {
-      "id": "d6cf7b54-16f5-4e1d-9a77-316e7e444feb",
-      "name": "mohamed",
-      "email": "momo@gmail.com",
-      "createdAt": "2026-12-20T18:06:42.196Z",
+      "id": "90104d17-39e5-415c-b8cc-1c16ad1a16e5",
+      "name": "moamo",
+      "email": "maoam@gmail.com",
+      "createdAt": "2026-12-20T19:45:01.592Z",
       "location": "",
       "phone": "",
       "desiredRole": "",
@@ -164,7 +197,49 @@
       "notifications": {
         "jobRecommendations": true,
         "interviewReminders": true,
-        "applicationUpdates": false,
+        "applicationUpdates": true,
+        "weeklySummary": false
+      }
+    },
+    {
+      "id": "c3692ee5-8411-45ff-a0cb-af26330cb927",
+      "name": "maoahskk",
+      "email": "amso@gmail.com",
+      "createdAt": "2026-12-20T19:46:07.625Z",
+      "location": "",
+      "phone": "",
+      "desiredRole": "",
+      "experienceLevel": "",
+      "preferredWorkType": "",
+      "preferredLocation": "",
+      "expectedSalary": "",
+      "linkedin": "",
+      "skills": [],
+      "notifications": {
+        "jobRecommendations": true,
+        "interviewReminders": true,
+        "applicationUpdates": true,
+        "weeklySummary": false
+      }
+    },
+    {
+      "id": "3e01fd1e-37b5-48fa-9e52-4b851d612954",
+      "name": "Mohamed Salem",
+      "email": "newtonsalem669@gmail.com",
+      "createdAt": "2026-12-20T19:57:05.318Z",
+      "location": "",
+      "phone": "",
+      "desiredRole": "",
+      "experienceLevel": "",
+      "preferredWorkType": "",
+      "preferredLocation": "",
+      "expectedSalary": "",
+      "linkedin": "",
+      "skills": [],
+      "notifications": {
+        "jobRecommendations": true,
+        "interviewReminders": true,
+        "applicationUpdates": true,
         "weeklySummary": false
       }
     }
