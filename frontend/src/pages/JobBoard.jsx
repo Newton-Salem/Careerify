@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import JobCard from "../components/JobCard.jsx";
 import Button from "../components/Button";
@@ -39,6 +39,7 @@ export default function JobBoard() {
 
   const [pendingJobIds, setPendingJobIds] = useState([]);
   const [saveError, setSaveError] = useState("");
+  const pendingJobIdsRef = useRef(new Set());
 
   const [keyword, setKeyword] = useState(searchParams.get("q") || "");
   const [location, setLocation] = useState(searchParams.get("location") || "");
@@ -62,18 +63,22 @@ export default function JobBoard() {
     ][index % 3],
   })), [apiJobs]);
 
-  async function handleToggleSave(job) {
-    if (pendingJobIds.includes(job.id)) return;
+  const handleToggleSave = useCallback(async (job) => {
+    if (pendingJobIdsRef.current.has(job.id)) return;
+
+    pendingJobIdsRef.current.add(job.id);
     setSaveError("");
     setPendingJobIds((ids) => [...ids, job.id]);
+
     try {
       await toggleTrackedJob(job);
-    } catch {
-      setSaveError("Couldn't update your tracker. Please try again.");
-    } finally {
-      setPendingJobIds((ids) => ids.filter((id) => id !== job.id));
-    }
-  }
+   } catch {
+    setSaveError("Couldn't update your tracker. Please try again.");
+   } finally {
+     pendingJobIdsRef.current.delete(job.id);
+     setPendingJobIds((ids) => ids.filter((id) => id !== job.id));
+   }
+  }, [toggleTrackedJob]);
 
   const filteredJobs = useMemo(() => {
     const query = keyword.trim().toLowerCase();
@@ -331,11 +336,10 @@ export default function JobBoard() {
                     key={job.id}
                     job={job}
                     isSaved={isJobTracked(job.id)}
-                    onToggleSave={() => {
-                      if (!pendingJobIds.includes(job.id)) handleToggleSave(job);
-                    }}
-                  />
-                ))}
+                    isSaving={pendingJobIds.includes(job.id)}
+                    onToggleSave={handleToggleSave}
+                    />
+                    ))}
               </div>
             ) : (
               <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
