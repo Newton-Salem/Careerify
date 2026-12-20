@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import Button from "../components/Button";
 import { useAppContext } from "../context/AppContext";
 import { apiRequest } from "../services/api";
+import { useToast } from "../context/ToastContext";
+import Spinner from "../components/Spinner";
 
 export default function JobDetails() {
   const { id } = useParams();
@@ -21,7 +23,6 @@ export default function JobDetails() {
     setLoading(true);
     setError("");
     setNotFound(false);
-    setSaveError("");
 
     async function loadJob() {
       try {
@@ -42,25 +43,25 @@ export default function JobDetails() {
 
   async function handleToggleTracked() {
     if (saving || !job) return;
+    const wasTracked = isJobTracked(job.id);
     setSaving(true);
-    setSaveError("");
     try {
       await toggleTrackedJob(job);
-    } catch {
-      setSaveError("Couldn't update your tracker. Please try again.");
+      toast.success(wasTracked ? "Removed from tracker" : "Saved to tracker");
+    } catch (err) {
+      toast.error(err.message || "Couldn't update your tracker.");
     } finally {
       setSaving(false);
     }
   }
 
-  if (loading) {
+    if (loading) {
     return (
       <main className="min-h-screen bg-slate-50 px-4 py-16">
-        <p role="status" className="mx-auto max-w-3xl text-slate-600">Loading job…</p>
+        <Spinner label="Loading job..." />
       </main>
     );
   }
-
   if (error) {
     return (
       <main className="min-h-screen bg-slate-50 px-4 py-16">
@@ -312,7 +313,7 @@ export default function JobDetails() {
               >
                 {saving ? "Updating…" : isJobTracked(job.id) ? "Remove from Tracker" : "Add to Tracker"}
               </Button>
-              {saveError && <p role="alert" className="mt-3 text-sm">{saveError}</p>}
+
             </section>
           </aside>
         </div>

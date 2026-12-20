@@ -13,6 +13,7 @@ import {
     validateApplication,
     hasErrors
 } from "../utils/validation";
+import { useToast } from "../context/ToastContext";
 
 const initialValues = {
     jobTitle: "",
@@ -100,6 +101,7 @@ function ApplicationForm({
     updateApplication
 }) {
     const navigate = useNavigate();
+    const toast = useToast();
 
     const [values, setValues] = useState(() =>
         Object.fromEntries(
@@ -162,9 +164,13 @@ function ApplicationForm({
             } else {
                 await addApplication(applicationData);
             }
+            toast.success(
+                isEditing ? "Application updated" : "Application added"
+            );
 
             navigate("/application-pipeline");
         } catch (error) {
+            toast.error(error.message || "Unable to save application.");
             setServerError(
                 error.message || "Unable to save application."
             );

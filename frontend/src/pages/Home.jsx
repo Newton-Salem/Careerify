@@ -4,6 +4,7 @@ import { useAppContext } from "../context/AppContext";
 
 function Home() {
   const navigate = useNavigate();
+  const { applications } = useAppContext();
 
   const features = [
     {
@@ -25,15 +26,25 @@ function Home() {
         "Manage your applications and organize them by recruitment stages.",
     },
   ];
-  const { applications } = useAppContext();
 
   const totalApplications = applications.length;
 
   const interviewCount = applications.filter(
-  (application) => application.status === "Interviewing"
-).length;
+    (application) => application.status === "Interviewing"
+  ).length;
+
+  const progress = totalApplications
+    ? Math.round(
+        (applications.filter((a) => a.status !== "Saved").length /
+          totalApplications) *
+          100
+      )
+    : 0;
+
+  const recentApplications = [...applications].reverse().slice(0, 3);
+
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main id="main-content" className="min-h-screen bg-slate-50">
 
       {/* Hero Section */}
       <section className="bg-white">
@@ -124,66 +135,57 @@ function Home() {
                     Application Progress
                   </span>
 
-                  <span className="text-slate-500">
-                    75%
+                  <span className="text-slate-600">
+                    {progress}%
                   </span>
                 </div>
 
-                <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full w-3/4 rounded-full bg-indigo-600"></div>
+                <div
+                  className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100"
+                  role="progressbar"
+                  aria-label="Application progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progress}
+                >
+                  <div
+                    className="h-full rounded-full bg-indigo-600 transition-all"
+                    style={{ width: `${progress}%` }}
+                  ></div>
                 </div>
               </div>
 
               {/* Recent Activity */}
-              <div className="mt-7">
+              <div className="mt-6">
                 <h3 className="font-semibold text-slate-800">
                   Recent Activity
                 </h3>
 
                 <div className="mt-4 space-y-4">
+                  {recentApplications.map((app) => (
+                    <div key={app.id} className="flex items-center gap-3">
+                      <span
+                        className="h-3 w-3 rounded-full bg-indigo-500"
+                        aria-hidden="true"
+                      ></span>
 
-                  <div className="flex items-center gap-3">
-                    <span className="h-3 w-3 rounded-full bg-blue-500"></span>
+                      <div>
+                        <p className="text-sm font-medium text-slate-800">
+                          {app.status}
+                        </p>
 
-                    <div>
-                      <p className="text-sm font-medium text-slate-800">
-                        Application Submitted
-                      </p>
-
-                      <p className="text-xs text-slate-500">
-                        Software Developer Intern
-                      </p>
+                        <p className="text-xs text-slate-600">
+                          {app.jobTitle}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  ))}
 
-                  <div className="flex items-center gap-3">
-                    <span className="h-3 w-3 rounded-full bg-amber-500"></span>
-
-                    <div>
-                      <p className="text-sm font-medium text-slate-800">
-                        Interview Scheduled
-                      </p>
-
-                      <p className="text-xs text-slate-500">
-                        Frontend Developer
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="h-3 w-3 rounded-full bg-emerald-500"></span>
-
-                    <div>
-                      <p className="text-sm font-medium text-slate-800">
-                        Offer Received
-                      </p>
-
-                      <p className="text-xs text-slate-500">
-                        QA Automation Intern
-                      </p>
-                    </div>
-                  </div>
-
+                  {applications.length === 0 && (
+                    <p className="text-sm text-slate-600">
+                      No activity yet. Save a job to get started.
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -216,7 +218,10 @@ function Home() {
               key={feature.title}
               className="rounded-xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-2xl">
+              <div
+                className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-2xl"
+                aria-hidden="true"
+              >
                 {feature.icon}
               </div>
 

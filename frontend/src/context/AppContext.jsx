@@ -40,6 +40,11 @@ export function AppProvider({ children }) {
   // Phase 4: Profile initialization and request tracking
   const [profileLoadedId, setProfileLoadedId] = useState(null);
   const profileRequests = useRef(new Map());
+    // Keeps the latest applications without making callbacks change on every save
+  const applicationsRef = useRef([]);
+  useEffect(() => {
+    applicationsRef.current = applications;
+  }, [applications]);
 
   const [loading, setLoading] = useState({
     jobs: false,
@@ -109,6 +114,10 @@ export function AppProvider({ children }) {
         userId: data.userId ?? user?.id,
         jobId: data.jobId ?? null,
       };
+
+      if (!payload.userId) {
+        throw new Error("Please log in first.");
+      }
 
       const created = await createApplication(payload);
 
@@ -246,7 +255,11 @@ export function AppProvider({ children }) {
 
   const toggleTrackedJob = useCallback(
     async (job) => {
-      const existing = applications.find(
+      if (!user?.id) {
+        throw new Error("Please log in to save jobs.");
+      }
+
+      const existing = applicationsRef.current.find(
         (app) => app.jobId === job.id
       );
 
@@ -273,9 +286,8 @@ export function AppProvider({ children }) {
         notes: "",
       });
     },
-    [applications, addApplication, deleteApplication]
+    [user?.id, addApplication, deleteApplication]
   );
-
   // ---- Initial loads ----------------------------------------------------
   useEffect(() => {
     fetchJobs();
