@@ -6,6 +6,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
 } from "react";
 
 import auth from "../services/auth";
@@ -18,6 +19,12 @@ import {
   deleteApplication as removeApplication,
 } from "../services/applicationsService";
 
+// Phase 4: Profile API services
+import {
+  ensureUserProfile,
+  updateUser,
+} from "../services/usersService";
+
 const AppContext = createContext(null);
 
 const messageOf = (err) => err?.message || "Something went wrong";
@@ -29,6 +36,10 @@ export function AppProvider({ children }) {
   // ---- Server data ------------------------------------------------------
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
+
+  // Phase 4: Profile initialization and request tracking
+  const [profileLoadedId, setProfileLoadedId] = useState(null);
+  const profileRequests = useRef(new Map());
 
   const [loading, setLoading] = useState({
     jobs: false,
@@ -129,9 +140,81 @@ export function AppProvider({ children }) {
   }, []);
 
   // ---- Profile ----------------------------------------------------------
-  const updateProfile = useCallback(async (data) => {
-    setUser((prev) => ({ ...prev, ...data }));
+
+  // Phase 4: Profile GET request and initialization
+  const fetchProfile = useCallback(async () => {
+    const account = auth.getCurrentUser();
+
+    if (!account?.id) return;
+
+    const id = account.id;
+
+    if (profileRequests.current.has(id)) {
+      return profileRequests.current.get(id);
+    }
+
+    const request = (async () => {
+      try {
+        setLoadingFor("profile", true);
+        setErrorFor("profile", "");
+
+        const profile = await ensureUserProfile(account);
+
+        if (auth.getCurrentUser()?.id === id) {
+          setUser((prev) =>
+            prev?.id === id
+              ? { ...prev, ...profile }
+              : prev
+          );
+
+          setProfileLoadedId(id);
+        }
+
+        return profile;
+
+      } catch (err) {
+
+        if (auth.getCurrentUser()?.id === id) {
+          setErrorFor("profile", messageOf(err));
+        }
+
+      } finally {
+
+        if (auth.getCurrentUser()?.id === id) {
+          setLoadingFor("profile", false);
+        }
+
+        profileRequests.current.delete(id);
+      }
+    })();
+
+    profileRequests.current.set(id, request);
+
+    return request;
   }, []);
+
+  // Phase 4: Profile PATCH request and state synchronization
+  const updateProfile = useCallback(
+    async (data) => {
+
+      if (!user?.id) {
+        throw new Error("Please log in first.");
+      }
+
+      const id = user.id;
+
+      const updated = await updateUser(id, data);
+
+      setUser((prev) =>
+        prev?.id === id
+          ? { ...prev, ...updated }
+          : prev
+      );
+
+      return updated;
+    },
+    [user?.id]
+  );
 
   // ---- Auth -------------------------------------------------------------
   async function login(data) {
@@ -148,6 +231,11 @@ export function AppProvider({ children }) {
     auth.logout();
     setUser(null);
     setApplications([]);
+
+    // Phase 4: Profile state reset on logout
+    setProfileLoadedId(null);
+    setLoadingFor("profile", false);
+    setErrorFor("profile", "");
   }
 
   // ---- Tracker helpers --------------------------------------------------
@@ -199,6 +287,13 @@ export function AppProvider({ children }) {
     }
   }, [user?.id, fetchApplications]);
 
+  // Phase 4: Profile loading after login or registration
+  useEffect(() => {
+    if (user?.id) {
+      fetchProfile();
+    }
+  }, [user?.id, fetchProfile]);
+
   // ---- Context value ----------------------------------------------------
   const value = useMemo(
     () => ({
@@ -220,6 +315,12 @@ export function AppProvider({ children }) {
       deleteApplication,
       updateProfile,
 
+      // Phase 4: Profile API functions and readiness state
+      fetchProfile,
+      profileReady: Boolean(
+        user?.id && profileLoadedId === user.id
+      ),
+
       isJobTracked,
       toggleTrackedJob,
     }),
@@ -238,6 +339,8 @@ export function AppProvider({ children }) {
       updateProfile,
       isJobTracked,
       toggleTrackedJob,
+      fetchProfile,
+      profileLoadedId,
     ]
   );
 
