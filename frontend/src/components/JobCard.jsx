@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Link } from "react-router-dom";
 
 const dateFormatter = new Intl.DateTimeFormat("en", {
@@ -6,7 +7,7 @@ const dateFormatter = new Intl.DateTimeFormat("en", {
   year: "numeric",
 });
 
-export default function JobCard({ job, isSaved, isSaving = false, onToggleSave }) {
+function JobCard({ job, isSaved, isSaving = false, onToggleSave }) {
   const postedDate = new Date(job.postedAt);
   const dateLabel = Number.isNaN(postedDate.getTime())
     ? "Date unavailable"
@@ -58,12 +59,14 @@ export default function JobCard({ job, isSaved, isSaving = false, onToggleSave }
             <div className="flex gap-3">
               <button
                 type="button"
-                disabled={isSaving}
-                className={`h-9 w-28 rounded-lg border text-sm font-semibold transition disabled:opacity-60 ${isSaved
+                aria-disabled={isSaving}
+                className={`h-9 w-28 rounded-lg border text-sm font-semibold transition transition ${isSaving ? "opacity-60 cursor-wait" : ""} ${isSaved
                   ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
                   : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}`}
                 aria-pressed={isSaved}
-                onClick={() => onToggleSave(job.id)}
+                onClick={() => {
+                  if (!isSaving) onToggleSave(job);
+                }}
               >
                 {isSaving ? "Updating…" : isSaved ? "♥ Saved" : "♡ Save"}
               </button>
@@ -80,3 +83,4 @@ export default function JobCard({ job, isSaved, isSaving = false, onToggleSave }
     </article>
   );
 }
+export default memo(JobCard);
